@@ -22,7 +22,7 @@ This guide reflects scoring contract `2026-09-16.3`. Treat the linked source as 
 | `js/biology-score-coherence.ts` | Domain aggregation, breadth threshold and coverage |
 | `js/biology-score-methodology.ts`, `js/biology-score-copy.ts` | Interpretation boundaries, pattern flags and reading links |
 | `js/biology-score-render.ts`, `js/biology-score-sections.ts` | Cards, tables, dashboard widgets, saved explanations and fingerprints |
-| `js/biology-score-ai.ts`, `js/biology-score-context-ai.ts` | Explanation requests and separately reviewed context suggestions |
+| `js/biology-score-ai.ts`, `js/biology-score-ai-protocol.ts`, `js/biology-score-context-ai.ts` | Explanation requests, prompt/JSON-schema protocol, and separately reviewed context suggestions |
 | `js/biology-score-persistence.ts` | Serialized writes and bounded mergeable explanation variants |
 | `js/biology-score-coverage-planner.ts` | Core gaps, optional tests, dependencies and chat handoff |
 
@@ -94,7 +94,9 @@ Lipid Membrane, Cellular Energy, Stress Hormone Context, Gut–Immune Signal and
 
 ## Context review and AI explanations
 
-Deterministic cards do not require an AI context review to unlock. Context review is optional, fingerprints its evidence, and returns allowlisted suggestions that require user action. Female-only flags are gated by profile sex.
+Deterministic cards do not require an AI context review to unlock. Context review is optional, fingerprints its evidence, sends `jsonMode: true` with `contextSchema(allowedFlags)` from `js/biology-score-ai-protocol.ts`, and returns allowlisted suggestions that require user action. Female-only flags are gated by profile sex. In `js/biology-score-context-ai.ts`, private `genetics.source` filenames are intentionally stripped from the AI payload, and object-shaped `mtdna.haplogroup` values are unwrapped cleanly.
+
+Biology Score AI requests pass `reasoningEffort: 'low'`, `strictTokenLimit: true`, `preferNativeContext: true`, `requestRetries: 0`, and `forceNonStream: true` (120 s timeout). On Local AI endpoints, structured `jsonMode` requests expand output budgets for mandatory-reasoning models and perform a bounded retry summing usage if reasoning exhausts the initial token budget (`local_reasoning_budget_exhausted`).
 
 Explanation generation prepares context before comparing material keys. Stable fingerprints use canonical values/ranges and relevant interpretation context rather than display units, transient loading state or property order. Background and manual requests are deduplicated by profile and assessment; results must not land in another profile or replace changed evidence.
 

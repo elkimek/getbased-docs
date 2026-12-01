@@ -45,7 +45,7 @@ There is no passphrase recovery. If you forget it, getbased cannot decrypt the p
     A strength meter with a color-coded bar and checklist shows your progress as you type. The **Encrypt** button stays disabled until all four rules pass.
   </Step>
   <Step title="Confirm">
-    Click **Encrypt**. getbased encrypts your existing sensitive data and saves it. You will be prompted for the passphrase when a tab needs to unlock that data.
+    Click **Encrypt**. getbased encrypts your existing sensitive data and saves it, and purges any legacy plaintext automatic snapshots in IndexedDB (`labcharts-backups`) so older unencrypted snapshots are not left behind. You will be prompted for the passphrase when a tab needs to unlock that data.
   </Step>
 </Steps>
 
@@ -76,7 +76,7 @@ Each tab holds its own in-memory key. getbased uses `BroadcastChannel` only to a
 
 A plaintext JSON profile export contains the profile data you chose to export, so protect the downloaded file yourself. Full database and folder backups behave differently for credentials:
 
-- With passphrase protection off, browser-device credential envelopes are not portable and credentials are omitted from the backup.
+- With passphrase protection off, browser-device credential envelopes are not portable, and provider credentials and Agent Access secrets (`token`, `contextKey`) are omitted from the backup.
 - With passphrase protection on, supported credentials can be included as passphrase-encrypted values and require the same passphrase after restore.
 - Wearable OAuth tokens remain device-local and are not backed up.
 - Full-size meal photos are never saved; reviewed meal thumbnails follow the profile/database backup path.

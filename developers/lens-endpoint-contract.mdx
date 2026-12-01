@@ -11,7 +11,7 @@ description: "Wire spec for external Knowledge Base / Lens servers."
 The Knowledge Source ("lens") protocol is shared between the getbased app's in-chat
 Custom Knowledge Source and the [`getbased-mcp`](https://github.com/elkimek/getbased-agents/tree/main/packages/mcp)
 server — one server speaking this contract backs both. User-facing setup lives in the
-[Interpretive Lens guide](https://docs.getbased.health/guides/interpretive-lens); this
+[Interpretive Lens guide](/guides/interpretive-lens); this
 page is the wire spec for rolling your own server.
 
 ## Endpoint contract
@@ -47,7 +47,7 @@ Content-Type: application/json
 - **Max response size**: 32 KB (larger responses are rejected)
 - **Max passages**: 10 (client truncates)
 - **CORS**: your server must send `Access-Control-Allow-Origin: *` (or the getbased origin)
-- **Timeout**: 30 seconds — slower responses fall back to unenriched AI
+- **Timeout**: 10 seconds — slower responses fall back to unenriched AI
 - **No redirects**: 3xx responses are rejected (prevents Bearer header leaking)
 
 ## Example server (FastAPI)

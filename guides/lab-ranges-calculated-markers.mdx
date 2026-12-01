@@ -84,12 +84,12 @@ Calculated markers are deterministic formulas, not AI estimates. They appear in 
 | Group | Calculated markers |
 |---|---|
 | Lipid and metabolic | TG/HDL, LDL/HDL, Total Cholesterol/HDL, ApoB/ApoA-I, Atherogenic Index of Plasma (AIP), Triglyceride-Glucose Index (TyG) |
-| Immune and inflammatory | Neutrophil-Lymphocyte Ratio (NLR), Platelet-Lymphocyte Ratio (PLR), Monocyte-Lymphocyte Ratio (MLR), Systemic Immune-Inflammation Index (SII), hs-CRP/HDL-C |
+| Immune and inflammatory | Neutrophil-Lymphocyte Ratio (NLR), Platelet-Lymphocyte Ratio (PLR), Monocyte-Lymphocyte Ratio (MLR), Lymphocyte-Monocyte Ratio (LMR), Systemic Immune-Inflammation Index (SII), CD4/CD8 Ratio, hs-CRP/HDL-C |
 | Liver, kidney, and chemistry | De Ritis Ratio, BUN/Creatinine Ratio, Albumin/Globulin Ratio, FIB-4, Anion Gap, Free Water Deficit |
 | Minerals and hormones | Copper/Zinc Ratio, Free T3/Free T4 Ratio |
 | Age estimates | PhenoAge, Bortz Age, combined Biological Age |
 
-If a report already contains FIB-4, anion gap, a ratio, or another supported calculated result, that reported value is mapped into **Calculated Ratios** and used for that date. getbased calculates a fallback only when no direct result exists. This avoids duplicate cards and preserves legitimate rounding or method differences from the source report.
+If a report already contains FIB-4, anion gap, a ratio, or another supported calculated result, that reported value is mapped into **Calculated Ratios** and used for that date. getbased calculates a fallback only when no direct result exists. This avoids duplicate cards and preserves legitimate rounding or method differences from the source report. The **Triglyceride-Glucose Index (TyG)** is an intentional formula-consistency exception: when paired fasting triglycerides and glucose exist for the same collection, getbased computes `ln(TG × glucose / 2)` directly rather than mixing incompatible lab formulas (`ln(TG × glucose) / 2`), and falls back to a directly reported TyG only when those inputs are absent.
 
 HOMA-IR is also deterministic but remains beside glucose and insulin in **Glucose & Insulin Metabolism**. It is recalculated for the lab date when both glucose and insulin are present.
 

@@ -1,6 +1,6 @@
 ---
 title: "Cross-module patterns"
-description: "Window exports, circular dependency avoidance, and shared state patterns in getbased."
+description: "Delegated actions, circular dependency avoidance, and shared state patterns in getbased."
 ---
 
 {/* Synced during developer-docs migration. */}
@@ -10,11 +10,11 @@ description: "Window exports, circular dependency avoidance, and shared state pa
 
 getbased uses typed Svelte presentation and TypeScript domain services. The static SvelteKit production build and native compatibility entry share those owners. Keep runtime imports ending in `.js` and use explicit dependencies and configured callbacks to avoid cycles. The architecture checker rejects new dependency cycles.
 
-## Compatibility handlers and delegated actions
+## Delegated actions and runtime boundaries
 
-Some retained native handlers call functions exposed on `window`, and modules may retain `Object.assign(window, {...})` as a compatibility surface. Shared shell controls also use delegated actions installed by `shell-actions.ts`; lazy features expose loader or runtime entry points. New presentation belongs in Svelte components with typed props and feature-owned actions. Preserve existing action attributes and avoid installing a second handler over an already owned control.
+First-party modules no longer attach globals to `window` or use inline event attributes (`scripts/quality-baseline.json` enforces zero `window` global references/assignments and zero inline handlers across `js/`). Shared shell controls use delegated actions installed by `shell-actions.ts`; lazy features expose loader or runtime entry points. New presentation belongs in Svelte components with typed props and feature-owned actions. Preserve existing action attributes and avoid installing a second handler over an already owned control.
 
-When changing a handler, preserve its public name and availability at the time the control becomes usable. Do not install competing owners for the same compatibility export. Prefer feature-owned delegates and narrow typed callbacks for new wiring; do not expand global exports simply to avoid designing a dependency boundary.
+When changing a handler, preserve its action attribute and availability at the time the control becomes usable. Do not install competing owners for the same control. Prefer feature-owned delegates and narrow typed callbacks for wiring; never introduce global exports to bypass a dependency boundary.
 
 ## Cross-module calls and runtime seams
 
@@ -25,7 +25,7 @@ import { showNotification } from './utils.js';
 import { state } from './state.js';
 ```
 
-When a lower-level service needs a higher-level UI action, inject a callback through a small configuration or runtime seam. Existing `window` calls remain compatibility paths, but the target direction is composition → UI/workflow → domain service → foundation/storage. See the [architecture contract](https://github.com/elkimek/get-based/blob/main/ARCHITECTURE.md#target-dependency-direction-inside-js).
+When a lower-level service needs a higher-level UI action, inject a callback through a small configuration or runtime seam. The dependency direction is composition → UI/workflow → domain service → foundation/storage. See the [architecture contract](https://github.com/elkimek/get-based/blob/main/ARCHITECTURE.md#target-dependency-direction-inside-js).
 
 ## Decoupled refresh triggering
 
@@ -69,7 +69,7 @@ state.unitSystem = 'US';
 state.importedData.notes.push({ date: today, text: 'New note' });
 ```
 
-`state` is never copied — always pass references or re-read from it. The object is also available as `window._labState` for debugging in the browser console.
+`state` is never copied — always pass references or re-read from it via ES-module imports (`window._labState` has been removed and is disallowed by `quality-guardrails.mjs`).
 
 ---
 
@@ -78,12 +78,11 @@ state.importedData.notes.push({ date: today, text: 'New note' });
 `getActiveData()` is not cheap — it deep-clones the full marker schema and processes all entries. Rendering functions that might be called from multiple contexts accept an optional `data` parameter:
 
 ```js
-// category-page-view.js
+// category-page-view.ts
 export function showCategory(catKey, data) {
   // Reuse passed data if available, otherwise compute once
-  const d = data || getActiveData();
-  filterDatesByRange(d);
-  // ... render with d
+  const filtered = filterDatesByRange(data || getActiveData());
+  // ... render with filtered
 }
 ```
 
@@ -107,7 +106,9 @@ This prevents redundant pipeline runs when multiple views refresh simultaneously
 `isDebugMode()` in `utils.ts` reads the `labcharts-debug` localStorage flag. All `console.warn` and `console.error` calls in production are gated behind this:
 
 ```js
-if (isDebugMode()) console.warn('PII diff:', replacements);
+if (isDebugMode()) console.warn('Sync pull delta count:', deltaCount);
 ```
+
+*(Privacy-critical workflows such as `js/pii.ts` and `js/pii-review.ts` disallow direct `console` calls altogether; enforced by `scripts/quality-guardrails.mjs`.)*
 
 Toggle in Settings → Display → "Verbose console logging" (moved from Privacy in v1.7.x — debug mode also reveals diagnostic UI in the sync popover + Push-efficiency / Lean-sync-mode panels in the Diagnose modal, not a privacy posture).

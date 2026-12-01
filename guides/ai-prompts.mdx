@@ -146,12 +146,14 @@ Choose the part of getbased you used. The final column opens the complete mainta
 | What you do | What getbased asks AI to do | Information that can be included | Read |
 |---|---|---|---|
 | Import a text-based lab PDF | First identify the report type, then extract dates, markers, values, units, and printed ranges | A short report sample for identification, then prepared report text and the current marker list | [Identification](/developers/system-prompts-imports#prompt-import-classify) · [Text extraction](/developers/system-prompts-imports#prompt-import-lab-text) |
-| Import photographed or scanned report pages | Read every supplied page and extract the same lab fields | The selected page images, optional filename, marker list, and date guidance | [Image extraction](/developers/system-prompts-imports#prompt-import-lab-image) |
+| Import photographed or scanned report pages | Read every supplied page and extract the same lab fields | The selected page images, marker list, and date guidance (raw filenames are omitted) | [Image extraction](/developers/system-prompts-imports#prompt-import-lab-image) |
 | Read collection time or fasting status | Use only an explicitly labeled collection time or fasting statement | Statements present in the report; no guess from test type or clock time | [Collection rules](/developers/system-prompts-imports#prompt-import-collection-context) |
 | Use optional compatible local-model privacy cleanup | Replace likely personal identifiers while preserving lab data | Prepared report text sent to the configured compatible local endpoint for this step | [Privacy-cleanup prompt](/developers/system-prompts-imports#prompt-privacy-local-pii) |
 | Review supplement or medication photos or a product page | Separate active ingredients, other ingredients, directions, warnings, and quality-test results | Up to four selected images or a limited amount of public product-page text | [Product extraction prompt](/developers/system-prompts-imports#prompt-import-supplement) |
 | Review a light-device photo or product page | Extract only stated device type, wavelengths, modes, distances, and measurements | The selected image or a limited amount of public page text | [Device extraction prompt](/developers/system-prompts-imports#prompt-import-light-device) |
 | Import an EMF assessment PDF | Extract room-by-room readings, sources, and mitigations into a review draft | Prepared report text and the supported measurement types | [EMF import prompt](/developers/system-prompts-imports#prompt-import-emf) |
+| Estimate a meal from a photo | Identify foods, portions, calories, macros, and key micronutrients for your review before saving | The selected meal photo and optional meal hint; full-size photos are not stored | [Meal-photo prompt](/developers/system-prompts-nutrition#prompt-nutrition-meal-photo) |
+| Extract a nutrition label photo | Read printed serving size, calories, macros, and listed nutrients into a review draft | The selected label photo only | [Nutrition-label prompt](/developers/system-prompts-nutrition#prompt-nutrition-label) |
 
   </Accordion>
 

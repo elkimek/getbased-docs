@@ -132,11 +132,17 @@ Eye-channel doses go to zero when `eyeExposure` is null (no eye exposure logged)
 | `rs12785878` | `NADSYN1/DHCR7` region | `TT: 1.00`, `GT: 0.95`, `GG: 0.92` |
 | `rs6013897` | `CYP24A1` region | `TT: 1.00`, `AT: 0.97`, `AA: 0.92` |
 
-`vitaminDIURaw()` multiplies the channel result by this compound value before the per-session and daily caps are applied. Missing or reference calls contribute `1.0`.
+`vitaminDIURaw()` accepts `_genetics` solely for API compatibility and **does not apply it** to the skin-synthesis IU calculation (`channelAu * VITD_IU_PER_CHANNEL_AU * skinScale`). Instead, `geneticVitaminDMultiplier()` is displayed separately as genetic context so serum 25-OH-D associations are not conflated with keratinocyte skin synthesis. Missing or reference calls contribute `1.0`.
 
-These are conservative heuristic weights for associations with circulating 25-OH vitamin D. They are not genotype-specific intervention responses and do not directly measure skin synthesis, transport, hydroxylation, or personal blood response. The UI therefore describes an **effective serum response per modeled UV dose**, not genetically calculated vitamin D production.
+These are conservative heuristic weights for associations with circulating 25-OH vitamin D. They are not genotype-specific intervention responses and do not directly measure skin synthesis, transport, hydroxylation, or personal blood response.
 
 `VDR rs2228570` and `CYP27B1 rs10877012` remain in the public Genome catalog as informational/mechanistic context but are intentionally excluded from the multiplier because their cited studies do not establish a change in circulating 25-OH vitamin D or UV response. Claim scopes and publication links live in `data/snp-health.json`.
+
+## Multi-phase device programs and grouped placements
+
+Curated light-device presets in `data/light-device-presets.json` (including measured spectral irradiance and UV-index curves by distance, such as the Mitochondriak **Maxi UVB** preset) can define sequenced multi-phase programs (`phases`), integrating each active mode's spectrum per placement via `js/sun-spectrum-device.ts` and `js/light-device-session-engine.ts`.
+
+When a completed session spans multiple body placements (`bodyPlacements`, such as upper/lower front and back), the engine computes union body-area coverage across placements while tracking the **peak modeled local fluence and erythemal dose** on any overlapping region, surfacing overlap and unshielded-eye warnings. Post-save placement corrections remain supported through the device-session editor without losing the grouped session structure.
 
 ## Safety counters
 

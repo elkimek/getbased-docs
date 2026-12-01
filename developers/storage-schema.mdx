@@ -539,8 +539,8 @@ Marker moves must migrate both plain dotKeys and date-scoped keys in `manualValu
 genetics: {
   source: "AncestryDNA",       // original raw provider or first explicit source
   importDate: "2026-08-10",    // latest autosomal/manual/report update
-  coverage: { found: 47, total: 60 },
-  catalogVersion: { size: 60, hash: 123456789 },
+  coverage: { found: 72, total: 89 },
+  catalogVersion: { size: 89, hash: 123456789 },
   apoe: "ε3/ε4",              // resolved from rs429358 + rs7412 when complete
 
   // Legacy effect counts retained for compatibility, not evidence grades
@@ -646,7 +646,7 @@ Each record stores a full backup snapshot, not a single profile's `data` object:
 }
 ```
 
-At most five snapshot records are retained in this database. The oldest is pruned after a new snapshot. Profile raw keys, chat, and supported IndexedDB side stores are collected through the backup owners rather than independently serialized by the UI.
+At most five snapshot records are retained in this database. The oldest is pruned after a new snapshot. Profile raw keys, chat, and supported IndexedDB side stores are collected through the backup owners rather than independently serialized by the UI. When passphrase protection is enabled, `crypto.ts` purges any legacy plaintext auto-backup snapshots from `labcharts-backups` on startup and unlock.
 
 `format: 'labcharts-backup'` version 1 is different from the portable `type: 'database'` version 2 client bundle. Restore detects a client bundle before changing backup encryption settings, confirms the client merge, and preserves the destination's settings and salt. A full-backup restore follows its own confirmation and encryption configuration. See [Backup and restore](/guides/backup).
 

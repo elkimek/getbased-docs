@@ -122,7 +122,7 @@ A few tests run node-side (no browser) — pure-helper unit tests + node script 
 | `tests/test-demo.ts` | Demo data files: v2 structure, structured context cards, menstrual cycle for Sarah |
 | `tests/test-dev-server-helpers.ts` | **node** — `dev-server.ts` helper unit tests |
 | `tests/test-dev-server-origin.ts` | **node** — `dev-server.ts` `/api/*` same-origin guard rejects forged headers |
-| `tests/test-dna-genome-remediation.ts` | 60-entry catalog contract, evidence/relevance grades, repeat and strand normalization, privacy-safe issue links, curated-override/mtDNA re-import preservation, Living DNA motherline routing, focused AI context, and Genome rendering |
+| `tests/test-dna-genome-remediation.ts` | 89-entry catalog contract (27 categories), evidence/relevance grades, strand notes, phase-unconfirmed paired-het summaries, repeat and strand normalization, privacy-safe issue links, curated-override/mtDNA re-import preservation, Living DNA motherline routing, focused AI context, and Genome rendering |
 | `tests/test-dna-illumina-and-valence.ts` | Illumina GenomeStudio/DNAEra and annotated-report formats, probe-prefix stripping, genotype normalization, and risk/protective/trait/neutral presentation |
 | `tests/test-dna-mtdna-subclades.ts` | Parent/subclade mtDNA resolution with specific-match tie-breaking |
 | `tests/test-dna-recommendations.ts` | DNA-aware recommendation hints, evidence/relevance labels, conservative APOE wording, and catalog-linked context |
@@ -324,9 +324,10 @@ When adding a feature or fixing a bug, cover the behavior in the relevant TypeSc
   assert('diet card has edit button', card?.querySelector('.ctx-edit-btn') != null);
   ```
 
-- **Function behavior** — call window-exported functions and check results:
+- **Function behavior** — import module functions directly and assert on their return values:
   ```js
-  const data = window.getActiveData ? window.getActiveData() : null;
+  import { getActiveData } from '../js/data.js';
+  const data = getActiveData();
   assert('getActiveData returns dates array', Array.isArray(data?.dates));
   ```
 

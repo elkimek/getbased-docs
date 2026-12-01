@@ -55,8 +55,10 @@ Each SNP in `data/snp-health.json` requires:
 - at least one publication URL in `references`;
 - `evidence.level`, `evidence.claimTypes`, `evidence.scope`, and `evidence.reviewedAt`;
 - `relevance.level` and `relevance.context`;
-- forward-strand interpretation or an explicit strand limitation; and
-- genotype notes that avoid diagnosis, deterministic predictions, and unsupported intervention claims.
+- `strandNote` documenting GRCh38 forward-strand alleles and any palindromic or minus-strand orientation notes; and
+- genotype notes that avoid diagnosis, deterministic predictions, and unsupported intervention claims (weak-evidence variants should use `valence: "informational"` rather than risk badges).
+
+When unphased imports contain two heterozygous calls in the same gene (such as `HFE` C282Y + H63D or `MTHFR` C677T + A1298C), `resolveGeneticsCompoundHets()` in `js/genetics-summary.ts` marks `phase: 'unphased'` and `valence: 'informational'`, explicitly distinguishing unconfirmed *cis* vs. *trans* chromosome placement rather than presenting compound heterozygosity as confirmed fact.
 
 The legacy genotype `effect` field remains for recommendation compatibility and old stored imports. It is an internal prioritization field, not the displayed evidence grade or a substitute for effect size.
 

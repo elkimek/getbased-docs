@@ -20,7 +20,7 @@ Clearing your browser data will erase your local getbased data, so use the [expo
 
 By default, profile and health data is readable inside your browser profile. Other websites cannot normally read it, but someone with access to your device, browser profile, or a malicious extension may be able to. Credentials have an additional default safeguard: supported AI, voice, wearable, and service credentials are wrapped with a browser-specific, non-exportable key rather than deliberately stored as plaintext. If that protection is unavailable, getbased keeps new credentials in memory instead of persisting them unprotected.
 
-For broader protection, enable **AES-256-GCM encryption at rest** from **Settings → Data → Security**. getbased derives the key from your passphrase with PBKDF2-SHA256 using 600,000 iterations. Each tab unlocks independently; the key is not broadcast to other tabs.
+For broader protection, enable **AES-256-GCM encryption at rest** from **Settings → Data → Security**. getbased derives the wrapping key from your passphrase with PBKDF2-SHA256 using 600,000 iterations, binds encrypted entries to their storage key, and automatically purges legacy plaintext automatic backup snapshots on encrypted startup and unlock. Each tab unlocks independently; the key is not broadcast to other tabs.
 
 See [Encrypt your data](/guides/encryption) for setup instructions and passphrase requirements.
 

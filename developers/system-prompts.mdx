@@ -63,7 +63,7 @@ Visible **Ask AI** and chat-shortcut templates inherit the normal chat system pr
 | `chat.context` | Context, web state, personality, other-persona attribution | System fragments | [`js/chat-prompt-context.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-prompt-context.ts) |
 | `chat.continue` | Truncated-response continuation | Automatic user message | [`js/chat-continuation.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-continuation.ts) |
 | `chat.discussion` | Initial, rebuttal, and joining-persona turns | Automatic user messages | [`js/chat-discussion-round-prompts.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-discussion-round-prompts.ts) |
-| `chat.persona-generator` | Custom personality draft | System + narrow user request | [`js/chat-personalities.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-personalities.ts) |
+| `chat.persona-generator` | Custom personality draft | System + narrow user request | [`js/chat-personality-editing.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-personality-editing.ts) |
 | `chat.summary` | Saved consultation summary | System | [`js/chat-summaries.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-summaries.ts) |
 | `chat.prefills` | Explicit Ask AI actions and chat shortcuts | Editable or explicitly triggered user message | [`js/chat-marker-prompts.ts`](https://github.com/elkimek/get-based/blob/main/js/chat-marker-prompts.ts), [`js/dna-evidence.ts`](https://github.com/elkimek/get-based/blob/main/js/dna-evidence.ts), and linked callers in the detail page |
 | `lens.rewrite` | Knowledge Base multi-query expansion | System | [`js/lens.ts`](https://github.com/elkimek/get-based/blob/main/js/lens.ts) |
@@ -82,8 +82,8 @@ Visible **Ask AI** and chat-shortcut templates inherit the normal chat system pr
 | `insight.focus-card` | Dashboard focus card | System | [`js/focus-card.ts`](https://github.com/elkimek/get-based/blob/main/js/focus-card.ts) |
 | `insight.context-dots` | Profile-area summaries and dots | Dynamic system | [`js/context-card-health-dots.ts`](https://github.com/elkimek/get-based/blob/main/js/context-card-health-dots.ts) |
 | `insight.marker-description` | One-sentence custom-marker reference | System | [`js/marker-detail-content.ts`](https://github.com/elkimek/get-based/blob/main/js/marker-detail-content.ts) |
-| `insight.biology-score` | Deterministic Biology Score explanation | System | [`js/biology-score-ai.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-ai.ts) |
-| `insight.biology-context` | Suggested deterministic context flags | Dynamic system | [`js/biology-score-context-ai.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-context-ai.ts) |
+| `insight.biology-score` | Deterministic Biology Score explanation | System | [`js/biology-score-ai-protocol.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-ai-protocol.ts) / [`js/biology-score-ai.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-ai.ts) |
+| `insight.biology-context` | Suggested deterministic context flags | Dynamic system + JSON schema | [`js/biology-score-ai-protocol.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-ai-protocol.ts) / [`js/biology-score-context-ai.ts`](https://github.com/elkimek/get-based/blob/main/js/biology-score-context-ai.ts) |
 | `insight.supplement-impact` | Marker-change impact dots | Dynamic system | [`js/supplement-impact.ts`](https://github.com/elkimek/get-based/blob/main/js/supplement-impact.ts) |
 | `insight.emf` | Single and before/after EMF interpretation | System + task variant | [`js/emf-interpretation.ts`](https://github.com/elkimek/get-based/blob/main/js/emf-interpretation.ts) |
 | `light.measurement` | One Light Tool measurement | System | [`js/light-tools-ai-analysis.ts`](https://github.com/elkimek/get-based/blob/main/js/light-tools-ai-analysis.ts) |

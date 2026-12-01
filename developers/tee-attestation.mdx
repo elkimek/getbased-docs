@@ -71,7 +71,7 @@ Private selections fail closed. They never fall through to the provider's standa
 - An EHBP key-configuration mismatch resets the client, performs one fresh attestation, and retries once.
 - Changing the Routstr node clears node-scoped models and cached attestation clients.
 
-The chat header receives the successful verification document after setup. Its **🔒✓** tooltip shows the enclave hostname, shortened code fingerprint, code-verification status, enclave-attestation status, and measurement match.
+The chat header receives the successful verification document after setup. Its **🔒 verified** tooltip shows the enclave hostname, shortened code fingerprint, code-verification status, enclave-attestation status, and measurement match. Attestation fetches disallow redirects (`redirect: 'error'`), cap error response bodies at 64 KiB, and isolate Venice E2EE clients per model.
 
 ## Venice Encrypted TEE Mode
 

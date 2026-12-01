@@ -1,9 +1,9 @@
 ---
 title: "Import and interpret DNA data with getbased"
-description: "Import raw DNA, a SNP report, or selected catalog calls and review 60 curated associations without uploading your genome."
+description: "Import raw DNA, a SNP report, or selected catalog calls and review 89 curated associations across 27 categories without uploading your genome."
 ---
 
-getbased can add genetic context to your labs, recommendations, Light & Sun model, and AI conversations. The public catalog contains **60 SNPs across 18 categories**. It includes health and lab context, context-dependent associations, and educational traits.
+getbased can add genetic context to your labs, recommendations, Light & Sun model, and AI conversations. The public catalog contains **89 curated SNPs across 27 categories**. It includes health and lab context, context-dependent associations, pharmacogenomic markers, and educational traits.
 
 Raw DNA and SNP reports are parsed in your browser. getbased keeps only catalog matches and optional mtDNA data, not your complete genome.
 
@@ -15,7 +15,7 @@ Genome findings are wellness and educational context. They are not diagnoses, pa
 
 You can use any of these paths from the **Genome** lens or **Genetic Modifiers** dashboard widget:
 
-- **Raw DNA file** — scan a provider export against the complete 60-SNP catalog.
+- **Raw DNA file** — scan a provider export against the complete 89-SNP catalog.
 - **Report PDF/text** — extract catalog SNP calls from a small clinical or wellness report without using AI.
 - **Add SNP manually** — paste one or more catalog rsID and genotype pairs, such as `rs1801133 CT` or `rs8175347 6/7`.
 - **mtDNA file or manual haplogroup** — resolve a maternal lineage from supported markers or enter a known haplogroup in the profile editor.
@@ -80,32 +80,45 @@ You can add an optional source label. Invalid rows and rsIDs outside the catalog
 
 ## What the catalog covers
 
-The catalog contains 60 SNPs across 18 categories. A catalog entry can provide biomarker context, a context-dependent association, or an educational trait; inclusion does not imply that every entry is highly actionable or strongly evidenced.
+The catalog contains **89 SNPs across 27 categories**. A catalog entry can provide biomarker context, a context-dependent association, pharmacogenomic context, or an educational trait; inclusion does not imply that every entry is highly actionable or strongly evidenced.
 
 | Category | SNPs | Example genes | Related context |
 |---|---:|---|---|
-| Methylation | 6 | MTHFR, MTR, MTRR, CBS, BHMT | Homocysteine, folate, vitamin B12 |
-| Iron | 5 | HFE, TMPRSS6, TF | Ferritin, transferrin, iron, hemoglobin |
-| Lipids | 8 | APOE, CETP, LIPC, PCSK9, LPA | LDL, HDL, cholesterol, triglycerides, Lp(a) |
-| Vitamin D | 6 | VDR, GC, CYP2R1, CYP27B1, CYP24A1, DHCR7 region | 25-OH vitamin D and modeled UV response context |
-| Vitamin B12 | 4 | FUT2, TCN1, TCN2, CUBN | Vitamin B12 and homocysteine |
-| Bilirubin | 2 | UGT1A1 | Total bilirubin |
-| Thyroid | 3 | TSHR, DIO1, DIO2 | TSH, fT3, fT4 |
-| Fatty acids | 4 | FADS1, FADS2, ELOVL2 | Omega-3 index and fatty-acid metabolism |
-| Blood sugar | 5 | TCF7L2, PPARG, ADIPOQ, MTNR1B | Glucose, HbA1c, insulin, HOMA-IR |
+| Methylation | 6 | MTHFR, MTR, MTRR, CBS, BHMT | Homocysteine, folate, vitamin B12, active B12, MMA |
+| Iron | 5 | HFE, TMPRSS6, TF | Ferritin, transferrin saturation, transferrin, iron, hemoglobin |
+| Lipids | 10 | APOE, CETP, LIPC, PCSK9, LPA, SORT1, APOA5 | LDL, ApoB, non-HDL, HDL, cholesterol, triglycerides, Lp(a) |
+| Vitamin D | 6 | VDR, GC, CYP2R1, CYP27B1, CYP24A1, DHCR7 | 25-OH vitamin D, vitamin D3, calcitriol, and modeled UV response context |
+| Vitamin B12 | 4 | FUT2, TCN1, TCN2, CUBN | Vitamin B12, active B12, MMA, and homocysteine |
+| Bilirubin | 3 | UGT1A1 | Total and indirect bilirubin (Gilbert syndrome context, including `*80` tag) |
+| Thyroid | 5 | TSHR, DIO1, DIO2, FOXE1, PTPN22 | TSH, fT3, fT4, reverse T3, fT3/fT4 ratio, TRAb |
+| Fatty acids | 4 | FADS1, FADS2, ELOVL2 | Omega-3 index, EPA, DHA, arachidonic acid |
+| Blood sugar | 7 | TCF7L2, PPARG, ADIPOQ, MTNR1B, GCKR, SLC30A8 | Glucose, HbA1c, insulin, HOMA-IR, triglycerides |
 | Sex hormones | 5 | SHBG, CYP17A1, CYP19A1, CYP1B1 | Testosterone, estradiol, SHBG, DHEA-S |
+| Liver & MASLD | 3 | PNPLA3, TM6SF2, PEMT | ALT, AST, GGT, FIB-4, LDL, choline / hepatic fat context |
+| Uric acid | 2 | ABCG2, SLC2A9 | Uric acid clearance and gout predisposition context |
+| Coagulation | 2 | F5 (Factor V Leiden), F2 (Prothrombin) | D-dimer, fibrinogen, PT, aPTT, thrombosis predisposition context |
+| Pharmacogenomics | 6 | SLCO1B1, CYP2C19, VKORC1, CYP2C9 | Medication metabolism/sensitivity context (statins, antiplatelets/PPIs, warfarin, NSAIDs); CK, INR, PT |
+| Inflammation | 2 | IL6R, CRP | hs-CRP, CRP, fibrinogen baseline interpretation |
+| Kidney | 1 | UMOD | eGFR, creatinine, cystatin C |
+| Bone health | 1 | LRP5 | DEXA BMD (spine, femur) and bone turnover markers |
+| Vitamin C | 1 | SLC23A1 | Vitamin C / ascorbic acid transport context |
+| Blood pressure | 1 | AGT | Blood pressure, sodium, potassium, aldosterone, renin |
 | Alcohol | 2 | ALDH2, ADH1B | Alcohol metabolism and liver-marker context |
-| Caffeine | 1 | CYP1A2 | Caffeine exposure context |
-| Body composition | 1 | FTO | Body composition and glycemic context |
-| Neurotransmitter metabolism | 1 | COMT | Educational biochemical trait context |
+| Caffeine | 2 | CYP1A2, ADORA2A | Caffeine clearance and sleep/anxiety sensitivity context |
+| Body composition | 1 | FTO | Body fat, visceral fat, and glycemic context |
+| Neurotransmitter metabolism | 1 | COMT | Educational biochemical trait context (HVA, VMA, DOPAC) |
 | Exercise traits | 1 | ACTN3 | Muscle-performance trait context |
-| Digestion | 1 | MCM6 / LCT | Lactase-persistence context |
+| Digestion | 3 | MCM6 / LCT, HLA-DQA1 (DQ2.5), HLA-DQB1 (DQ8) | Lactase persistence and celiac HLA predisposition context |
 | Vitamin A | 2 | BCO1 | Beta-carotene conversion context |
 | Skin & Sun | 3 | MC1R, HERC2 / OCA2 | Pigmentation and sun-sensitivity context |
 
 ### APOE haplotype
 
-The two APOE SNPs, `rs429358` and `rs7412`, are interpreted together as the standard ε2, ε3, or ε4 haplotype. The combined haplotype is shown instead of treating the two component calls as independent findings.
+The two APOE SNPs, `rs429358` and `rs7412`, are interpreted together as the standard ε2, ε3, or ε4 haplotype. The combined haplotype is shown across lipid marker details (LDL, ApoB, total cholesterol, non-HDL, triglycerides, and HDL), recommendation hints, and AI context instead of treating the two component calls as independent findings.
+
+### Paired heterozygous summaries (phase unconfirmed)
+
+When both **HFE** C282Y (`rs1800562`) and H63D (`rs1799945`) or both **MTHFR** C677T (`rs1801133`) and A1298C (`rs1801131`) are heterozygous, getbased surfaces a combined informational note on related markers and in AI context. Because unphased raw files cannot confirm whether the two variants sit on opposite chromosome copies (*trans*, compound heterozygous) or on the same copy (*cis*), the summary explicitly marks chromosome placement as **phase unconfirmed** and qualifies any compound-heterozygous interpretation accordingly.
 
 ## How to read a finding
 
@@ -148,9 +161,9 @@ Open **Evidence & interpretation** on a finding to see the narrowly supported cl
 
 **Biomarker details and Recommendations** — relevant findings appear next to affected markers and recommendation context. Genetic hints now retain the evidence and relevance labels instead of presenting genotype as a prescription.
 
-**Light & Sun** — four vitamin-D-pathway loci can apply conservative context weights to the modeled serum-response estimate: `GC rs2282679`, `CYP2R1 rs10741657`, `NADSYN1/DHCR7 rs12785878`, and the `CYP24A1`-region `rs6013897`. This is not a clinical dose calculation or a direct measurement of skin synthesis. VDR and CYP27B1 catalog entries remain informational and do not change the numeric estimate.
+**Light & Sun** — four vitamin-D-pathway loci (`GC rs2282679`, `CYP2R1 rs10741657`, `NADSYN1/DHCR7 rs12785878`, and the `CYP24A1`-region `rs6013897`) provide conservative genetic context displayed separately alongside the modeled UV estimate — they are not applied to the skin-synthesis IU calculation and are not a clinical dose calculation. `VDR` and `CYP27B1` catalog entries remain informational and are excluded from that context helper.
 
-**AI chat** — control the **APOE & mtDNA summary**, **Priority SNP findings**, and **Other SNP lookup inventory** separately in **Insight → Manage → Context → Data sources → Genome**. Routine context stays compact and omits long claim and interpretation prose. Choosing **Ask AI** on one finding opens a focused, editable prompt with that finding's evidence, relevance, scope, context, and sources; the selected model can add broader knowledge if it distinguishes established evidence from inference.
+**AI chat** — control the **APOE & mtDNA summary**, **Priority SNP findings**, and **Other SNP lookup inventory** separately in **Insight → Manage → Context → Data sources → Genome**. Routine context stays compact, retains lifestyle/context SNPs that match your enabled context cards (such as Light & Circadian or Diet), surfaces phase-qualified paired-heterozygous notes, and omits long claim and interpretation prose. Choosing **Ask AI** on one finding opens a focused, editable prompt with that finding's evidence, relevance, scope, context, and sources; the selected model can add broader knowledge if it distinguishes established evidence from inference.
 
 You can [read the app-written Genome question](/developers/system-prompts-chat#prompt-chat-prefills) before using it; in the app it opens in the composer so you can edit or remove it before sending.
 
@@ -210,8 +223,8 @@ If a new raw file contains the same rsID as a manual or report call, the explici
 ## FAQ
 
 <AccordionGroup>
-  <Accordion title="Why only 60 SNPs?">
-    The catalog favors narrow, reviewable claims over a long list of weak or ambiguous associations. Evidence can still be strong, supported, mixed, preliminary, or mechanistic; every retained entry must disclose that grade, its personal-relevance level, its claim scope, and publication links. See the [Genome evidence methodology](/developers/genome-evidence-methodology).
+  <Accordion title="Why 89 SNPs?">
+    The catalog favors narrow, reviewable claims over an uncurated list of weak or ambiguous associations. Every entry is anchored to GRCh38 forward-strand alleles with strand notes, primary publications, an independent evidence strength grade, and a personal-relevance level. See the [Genome evidence methodology](/developers/genome-evidence-methodology).
   </Accordion>
 
   <Accordion title="What if my file is not recognized?">

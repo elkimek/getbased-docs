@@ -8,7 +8,7 @@ description: "Reference map for the getbased native ES modules and compatibility
 
 # Module Reference
 
-Modules live under `js/`. Typed services and controllers are compiled by TypeScript 7; authored Svelte components own first-party markup. The static Kit build consumes those components directly, while native compatibility facades retain their emitted runtime URLs. This page is a guided implementation map, not a promise that every small hook, delegate, or helper file has its own long section. It is grouped by ownership area. Follow the app architecture contract for dependency direction; `.ts` filenames identify authored source, while imports and browser URLs retain `.js` runtime specifiers.
+Modules live under `js/`. Typed services and controllers are compiled by TypeScript 7; authored Svelte components own first-party markup. The static Kit build consumes those components directly, while native compatibility facades retain their emitted runtime URLs. First-party code no longer attaches globals to `window` or uses inline event handlers (`scripts/quality-baseline.json` enforces zero `window` global assignments and zero inline handlers across `js/`); any legacy `Window exports` notes below refer only to historical compatibility names now wired through ES-module imports and delegated action handlers. This page is a guided implementation map, not a promise that every small hook, delegate, or helper file has its own long section. It is grouped by ownership area. Follow the app architecture contract for dependency direction; `.ts` filenames identify authored source, while imports and browser URLs retain `.js` runtime specifiers.
 
 ---
 
@@ -41,7 +41,7 @@ Use [Svelte and Tailwind](/developers/svelte-tailwind) before changing UI owners
 `schema.ts` is the stable compatibility facade for the modular biomarker catalog, range registries, unit conversions, pricing, and environment thresholds. Category definitions and immutable marker identities are authored in category modules under `marker-schema/`, composed by `marker-schema/index.ts`, and generated into `marker-schema.ts`; contributors must not edit the generated file directly.
 
 **Key exports:**
-- `MARKER_SCHEMA` — 210 core entries across 20 categories, including the 24-entry `calculatedRatios` category
+- `MARKER_SCHEMA` — 211 core entries across 20 categories, including the 24-entry `calculatedRatios` and 10-entry `lymphocyteSubsets` categories
 - `UNIT_CONVERSIONS` — keyed by `"category.markerKey"`: `{ type: 'multiply', factor, unit }` for canonical→US compatibility; schema-wide profile resolution lives in `unit-profiles.ts`
 - `OPTIMAL_RANGES` — keyed by `"category.markerKey"`: `{ optimalMin, optimalMax, optimalMin_f?, optimalMax_f? }`
 - `PHASE_RANGES` — keyed by `"category.markerKey"`: `{ menstrual: { min, max }, follicular: {...}, ovulatory: {...}, luteal: {...} }` — covers `hormones.estradiol`, `hormones.progesterone`, `hormones.lh`, and `hormones.fsh`
@@ -129,7 +129,7 @@ Startup-safe parser adapter registry for specialty lab detection and normalizati
 Static arrays and string constants used across modules.
 
 **Key exports:**
-- `CHAT_PERSONALITIES` — array of `{ id, name, icon, promptText }` for the 3 built-in personalities
+- `CHAT_PERSONALITIES` — array of `{ id, name, icon, promptAddition }` for the 2 built-in personalities (`default`, `house`)
 - `COUNTRY_LATITUDES` — `{ countryCode: latitudeBand }` (~70 countries, 5 bands: arctic/north/temperate/subtropical/tropical)
 - `FAKE_DATA` — synthetic name/address/DOB data for PII obfuscation
 - Per-card option arrays: `SLEEP_DURATIONS`, `SLEEP_QUALITIES`, `SLEEP_SCHEDULES`, `SLEEP_ISSUES`, `SLEEP_ENVIRONMENTS`, `SLEEP_PRACTICES`, `LIGHT_AM`, `LIGHT_DAYTIME`, `LIGHT_UV`, `LIGHT_EVENING`, `LIGHT_SCREEN`, `LIGHT_TECH_ENV`, `LIGHT_COLD`, `LIGHT_GROUNDING`, `LIGHT_MEAL_TIMING`, `STRESS_LEVELS`, `STRESS_SOURCES`, `STRESS_MANAGEMENT`, `ENV_SETTING`, `ENV_CLIMATE`, `ENV_WATER`, `ENV_WATER_CONCERNS`, `ENV_EMF`, `ENV_EMF_MITIGATION`, `ENV_HOME_LIGHT`, `ENV_AIR`, `ENV_TOXINS`, `ENV_BUILDING`, `LOVE_STATUS`, `LOVE_RELATIONSHIP`, `LOVE_SATISFACTION`, `LOVE_LIBIDO`, `LOVE_FREQUENCY`, `LOVE_ORGASM`, `LOVE_CONCERNS`, `PERIOD_SYMPTOMS`, `DIET_TYPES`, `DIET_RESTRICTIONS`, `DIET_PATTERNS`, `EXERCISE_FREQUENCIES`, `EXERCISE_TYPES`, `EXERCISE_INTENSITIES`, `EXERCISE_DAILY_MOVEMENT`
@@ -196,7 +196,7 @@ Single shared mutable state object. Import `state` to read or write. No logic.
   }
   ```
 
-`window._labState = state` is set for debugging in the browser console.
+`state` is accessed strictly via ES-module import (`window._labState` has been removed and is disallowed by `quality-guardrails.mjs`).
 
 **Window exports:** none (state is accessed via import)
 
@@ -254,7 +254,7 @@ Theme management and Chart.js color helpers.
 GPU detection and model fitness advisor for Local AI settings. Pure functions, no DOM manipulation.
 
 **Key exports:**
-- `detectHardware()` — async, returns `{ gpu: { name, vram, unified, renderer, source }, ram: { gb, source }, cpuThreads }`. GPU detected via WebGL `WEBGL_debug_renderer_info` matched against 75-entry `GPU_DB` (Apple Silicon M1–M4, NVIDIA RTX 30/40/50, AMD RX 6000/7000, Intel Arc, Vega)
+- `detectHardware()` — async, returns `{ gpu: { name, vram, unified, renderer, source }, ram: { gb, source }, cpuThreads }`. GPU detected via WebGL `WEBGL_debug_renderer_info` matched against 70-entry `GPU_DB` (Apple Silicon M1–M4, NVIDIA RTX 30/40/50, AMD RX 6000/7000, Intel Arc, Vega)
 - `assessModel(modelObj, hardware)` — returns `{ tier, badge, vramNeeded, label }` where tier is `'fits'` / `'tight'` / `'toobig'` / `'unknown'`
 - `assessFitness(modelName)` — rates a model for getbased lab analysis: `{ tier, note }` where tier is `'recommended'` / `'capable'` / `'underpowered'` / `'inadequate'`. Benchmarked against Sonnet 4.6
 - `getBestModel(modelDetails, hardware)` — picks the highest-fitness installed model that fits in VRAM
@@ -277,7 +277,7 @@ AI provider routing and model management. All AI calls flow through `callClaudeA
 - `callVeniceAPI(opts)` — Venice AI via `callOpenAICompatibleAPI`
 - `callOpenAICompatibleLocalAPI(opts)` — compatibility re-export for Local AI request planning and adapter inference in `api-local.ts`
 - `callOpenAICompatibleAPI(endpoint, key, model, providerName, opts, extraHeaders)` — shared OpenAI-format helper
-- `getAIProvider()` / `setAIProvider(provider)` — `'openrouter'` | `'routstr'` | `'ppq'` | `'venice'` | `'ollama'` (internal key for Local)
+- `getAIProvider()` / `setAIProvider(provider)` — `'openrouter'` | `'routstr'` | `'ppq'` | `'venice'` | `'custom'` | `'ollama'` (internal key for Local)
 - `hasAIProvider()` — returns `true` if any provider is configured; gates AI features
 - `getOpenRouterModel()`, `getRoutstrModel()`, `getPPQModel()`, `getVeniceModel()`, `getOllamaMainModel()`
 - `fetchOpenRouterModels()`, `fetchRoutstrModels()`, `fetchPPQModels()`, `fetchVeniceModels()` — dynamic model lists
@@ -296,6 +296,8 @@ Shared AI API transport helpers used by `api.ts`.
 **Key exports:**
 - `fetchWithRetry(url, options, config)` — wraps fetch with request timeout, transient network retry, and 429 backoff
 - `createProxyFetch(shouldUseProxy)` — compatibility fetch selector used by the shared OpenAI-format helper. Current Custom API calls pass `false`, so Custom validation, model discovery, and chat are browser-direct and do not fall back to a relay.
+- `readWithStallTimeout(reader, label, timeoutMs?)` — guards one streaming read; Local AI uses the extended allowance only before its first token
+- `STREAM_STALL_TIMEOUT_MS`, `LOCAL_AI_FIRST_TOKEN_STALL_MS`, `FETCH_REQUEST_TIMEOUT_MS`, `AI_IMPORT_REQUEST_TIMEOUT_MS` — transport timeout constants
 
 ### `app-extension-runtime.ts` and `app-extension-bootstrap.ts`
 
@@ -308,8 +310,6 @@ An extension requires a stable ID. Active extension-owned AI transport fails clo
 ### `unique-id.ts`
 
 Creates collision-resistant local record IDs with `crypto.randomUUID()` or `crypto.getRandomValues()`. `createUniqueId(prefix?)` throws when Web Crypto is unavailable instead of persisting a weak fallback identifier.
-- `readWithStallTimeout(reader, label, timeoutMs?)` — guards one streaming read; Local AI uses the extended allowance only before its first token
-- `STREAM_STALL_TIMEOUT_MS`, `LOCAL_AI_FIRST_TOKEN_STALL_MS`, `FETCH_REQUEST_TIMEOUT_MS`, `AI_IMPORT_REQUEST_TIMEOUT_MS` — transport timeout constants
 
 **Window exports:** none
 
@@ -692,14 +692,14 @@ The Genome feature is a lazy-loaded 10-module family. `dna.ts` is the public orc
 **Key exports:**
 
 - `detectDNAFile(text)` — detects AncestryDNA, 23andMe autosomal/MT/Y, MyHeritage/FTDNA CSV, Living DNA autosomal/motherline, Illumina GSGT, and annotated SNP report formats by content.
-- `parseDNAFile(file)` — scans a raw file in a Web Worker against the 60-entry `data/snp-health.json` catalog and returns normalized matches with association, evidence, and relevance metadata; preview/save resolve APOE from the two component calls.
+- `parseDNAFile(file)` — scans a raw file in a Web Worker against the 89-entry, 27-category `data/snp-health.json` catalog (with case-insensitive rsID matching) and returns normalized matches with association, evidence, and relevance metadata; preview/save resolve APOE from the two component calls.
 - `parseClinicalSnpReportText()` / `parseManualSnpRows()` — deterministic report and small-list entry paths, including allele calls and supported numeric repeats such as `6/7`.
 - `upsertGeneticsSnp(profileData, rsid, genotype, source)` — validates one catalog call and preserves source metadata for an explicit manual/report override.
 - `saveGeneticsData(profileData, result)` — refreshes raw-file calls while preserving mtDNA and manual/report overrides; an overlapping explicit override remains authoritative.
-- `buildGeneticsContext(genetics, activeMarkerKeys, options)` — serializes separately gated APOE/mtDNA, bounded priority findings, and optional all-call inventory. Full evidence scope/context is opt-in.
+- `buildGeneticsContext(genetics, activeMarkerKeys, options)` — serializes separately gated APOE/mtDNA, bounded priority findings (retaining enabled-card lifestyle SNPs by default from `lab-context-settings.ts` and phase-unconfirmed paired heterozygous summaries from `genetics-summary.ts`), and optional all-call inventory. Full evidence scope/context is opt-in.
 - `buildFullGeneticsContext(genetics)` — explicit genetics-question path with inventory and evidence details.
 - `buildSnpAIInterpretationPrompt(rsid, stored, entry)` — focused, editable Ask AI baseline for one finding.
-- `getRelevantSNPs(markerKey)` — marker-linked findings sorted by association, relevance, and evidence presentation rank.
+- `getRelevantSNPs(markerKey)` — marker-linked findings (including combined APOE haplotype across lipid markers and phase-unconfirmed HFE/MTHFR paired heterozygous summaries) sorted by association, relevance, and evidence presentation rank.
 - `renderGeneticsSection()` — Genome content with evidence/source/correction controls and raw/report/manual entry actions.
 - `handleDNAFile(file)` / `handleSnpReportFile(file)` — preview and confirm flows for raw exports and report files.
 - `parseMtDNAMutations()` / `resolveHaplogroup()` / `detectMtDNAMismatch()` — maternal marker parsing, specific-subclade resolution, and mitochondrial climate-adaptation latitude context.
@@ -1903,7 +1903,7 @@ Connect/disconnect/backfill orchestration. OAuth dispatch table, scheduled stale
 
 ### Wearables vendor adapters
 
-Each connected source ships as a pair: `wearables-<vendor>.js` (read API) + `wearables-<vendor>-auth.js` (OAuth dance). Apple Health and Manual skip the auth half. Tokens are always encrypted in the per-profile device-local vault and are excluded from sync and backups. They do leave the browser transiently when the selected OAuth exchange, refresh, or provider call requires the operated or self-hosted compatibility endpoint.
+Each connected source ships as a pair: `wearables-<vendor>.ts` (read API) + `wearables-<vendor>-auth.ts` (OAuth dance). Apple Health and Manual skip the auth half. Tokens are always encrypted in the per-profile device-local vault and are excluded from sync and backups. They do leave the browser transiently when the selected OAuth exchange, refresh, or provider call requires the operated or self-hosted compatibility endpoint.
 
 **OAuth2 confidential clients:** Oura, Withings, Polar, Google Health, and WHOOP inject the deployment secret at the compatibility endpoint. Google Health and WHOOP additionally require explicit server capability gates; Google Health credentials and raw rows use the always-on device-local key.
 

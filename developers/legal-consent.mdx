@@ -9,7 +9,7 @@ getbased has a first-launch Terms & Privacy gate. It is not a marketing modal; i
 
 | Module | Role |
 |---|---|
-| `legal-consent.ts` | current Terms/Privacy version dates, accepted-version storage, modal rendering, and re-consent trigger |
+| `legal-first-launch-view.ts` / `legal-consent.ts` | canonical Terms/Privacy version dates (`legal-first-launch-view.ts`, re-exported by `legal-consent.ts`), accepted-version storage, modal rendering, `policyScope` (`deployment-policy.ts`) handling, Public Demo Mode bypass, and re-consent trigger |
 | `app-foundation-modules.ts` | imports the legal gate early during startup |
 | `changelog.ts` / tour modules | must wait behind the legal gate instead of competing with it |
 
@@ -17,7 +17,7 @@ getbased has a first-launch Terms & Privacy gate. It is not a marketing modal; i
 
 The browser stores accepted Terms and Privacy version dates locally. If either current version changes, the user is asked to accept the updated versions again on that browser.
 
-This is intentionally local. getbased has no user account to attach consent to.
+This is intentionally local. getbased has no user account to attach consent to. Deployment policy (`js/deployment-policy.ts`) distinguishes configured operator policies from independent self-hosted notices (without operator links), and Public Demo Mode bypasses the first-launch legal gate for read-only sample browsing.
 
 ## Startup ordering
 
@@ -47,7 +47,7 @@ Do not include private deployment details, analytics implementation internals, o
 When Terms or Privacy copy changes materially:
 
 1. Update the public Terms/Privacy document.
-2. Bump the corresponding current version date in `legal-consent.ts`.
+2. Bump the corresponding current version date in `js/legal-first-launch-view.ts` (re-exported by `js/legal-consent.ts`).
 3. Verify first launch shows the gate on a fresh profile/browser.
 4. Verify existing accepted browsers see re-consent after the version bump.
 5. Verify changelog/tour/backup prompts wait until consent is accepted.

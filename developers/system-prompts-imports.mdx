@@ -210,7 +210,7 @@ Both variants use a dynamic system instruction. The templates below preserve the
     Text report:
 
     ~~~text
-    Extract all biomarker results from this lab report (file: {optional filename}):
+    Extract all biomarker results from this lab report:
 
     {report text}
     ~~~
@@ -218,7 +218,7 @@ Both variants use a dynamic system instruction. The templates below preserve the
     Image report, after the bounded page images:
 
     ~~~text
-    Extract all biomarker results from this lab report (file: {optional filename}). Read every page carefully.
+    Extract all biomarker results from this lab report. Read every page carefully.
     ~~~
   </Tab>
   <Tab title="Runtime fragments">
@@ -262,7 +262,7 @@ This shared system fragment is inserted into text and image extraction:
 - The text and image prompts duplicate many rules and can drift.
 - The image prompt is intentionally shorter and may behave differently on specialty reports.
 - Mapping rules include named languages, products, and assay examples; evaluations should cover unlisted languages and labs without treating the examples as exhaustive.
-- A filename is included when available and must not be treated as clinical evidence.
+- Raw filenames are excluded from both text and image remote lab-import prompts so filenames cannot leak patient names.
 
 <span id="prompt-privacy-local-pii"></span>
 

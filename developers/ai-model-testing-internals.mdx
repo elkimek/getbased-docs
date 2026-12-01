@@ -102,21 +102,23 @@ Failure text is limited to 500 characters and scrubs bearer tokens and `sk-`-sty
 
 ## Verification
 
-Run the full suite after changing this surface:
+Run focused checks after changing this surface (the full local browser matrix is guarded by `scripts/local-full-suite-guard.mjs` and belongs in CI by default):
 
 ```bash
-./run-tests.sh
+npm test -- tests/api-provider-contracts.test.ts
+npx playwright test tests/playwright/import-benchmarks.spec.ts
 ```
 
 The primary browser contract is `tests/playwright/import-benchmarks.spec.ts`. It covers modal behavior, same-input gating, cloud-provider identity, raw-versus-corrected scoring, exact discrepancy review, background completion, normal-import capture, deletion, secret scrubbing, sync exclusion, and fixture integrity.
 
 Local runtime metadata depends on the provider adapter contract covered by `tests/api-provider-contracts.test.ts` and `tests/test-provider-local-ai-runtime.ts`.
 
-When changing the reference manifest, regenerate the PDF and run the fixture-integrity tests:
+When changing the reference manifest, regenerate the PDF and run the focused fixture-integrity and benchmark checks:
 
 ```bash
 node scripts/generate-import-reference-pdf.mjs
-./run-tests.sh
+npm test -- tests/api-provider-contracts.test.ts
+npx playwright test tests/playwright/import-benchmarks.spec.ts
 ```
 
 The generated PDF and gold manifest are application assets. Keep their runtime URLs in the precache inventory authored in `service-worker.ts`, and check the production build and offline behavior. Build identity invalidates changed assets; update `version.ts` and release notes only for an intentional versioned release.

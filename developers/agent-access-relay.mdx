@@ -69,7 +69,7 @@ The relay rejects unsigned writes, stale timestamps, token-owner mismatches, pro
 
 ## Context assembly contract
 
-The browser renders Agent Access text through `buildLabContext({ skipGroupFilter: true, ignoreContextToggles: true, ... })`. It is the same serializer used by in-app AI, but Agent Access intentionally bypasses in-app Data sources because **Settings → Agent Access** is the separate external-sharing permission.
+The browser renders Agent Access text through `buildLabContext()` (respecting **Insight → Manage → Context → Data sources**). Enabling **Settings → Agent Access** authorizes encrypted external transport without re-enabling profile sources turned off in **Manage → Context**, and the relay payload omits unencrypted profile-name lists (`JSON.stringify({ encryptedContext })` only).
 
 Do not maintain a second context-card formatter for the relay. Stored values that mean “answered negatively” must survive just like positive answers: Diet & Digestion serializes values such as `none` and `normal`, and Light & Circadian serializes `skinType`. Tests should decrypt the outgoing envelope and assert those fields in the plaintext, not merely assert that a POST occurred.
 

@@ -10,7 +10,7 @@ getbased is a local-first PWA: each browser keeps its own health records in brow
 
 <Steps>
   <Step title="Click Deploy with Vercel">
-    Open **[Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Felkimek%2Fget-based&project-name=getbased&repository-name=getbased)**, sign in with GitHub, and click **Create**. Vercel automatically creates your own `getbased` repository in GitHub and deploys it using the included `vercel.json` — no environment variables or build settings are required for a standard install.
+    Open **[Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Felkimek%2Fget-based&project-name=my-getbased&repository-name=my-getbased)**, sign in with GitHub, choose **Create private Git Repository** (recommended), and click **Create**. Vercel automatically creates your own `my-getbased` repository in GitHub and deploys it using the included `vercel.json` — no environment variables or build settings are required for a standard install.
 
     *(Prefer a linked GitHub fork for one-click **Sync fork** updates? [Fork getbased on GitHub](https://github.com/elkimek/get-based/fork) first, then import your fork at [vercel.com/new](https://vercel.com/new).)*
   </Step>
@@ -25,11 +25,11 @@ Why this is the smoothest PWA path:
 - **Zero terminal, zero Node.js, always online** across desktop, iOS, and Android.
 - **Independent deployment:** official getbased analytics are automatically disabled on non-official hosts, and your deployment is never treated as the operated hosted origin.
 - **Built-in `/api/proxy`:** your own Vercel project runs its own same-origin compatibility proxy (for wearable OAuth token exchange, postal geocoding, NVIDIA attestation, and compatible provider requests) without extra server configuration.
-- **Easy updates (no terminal):** if you deployed from a fork, open your fork on GitHub and click **Sync fork → Update branch** whenever you want a new release — or open your fork's **Actions** tab once and enable the included **Sync upstream updates** workflow for automatic daily checks (it stops instead of overwriting if you have custom edits or workflow changes). Vercel rebuilds to the exact same URL and your browser shows the normal in-app update banner.
+- **Automatic updates (no terminal):** on 1-click Vercel and Cloudflare clones, the included **Sync upstream updates** GitHub Action runs automatically **every 6 hours**, commits upstream app updates under your GitHub account (skipping upstream `.github/workflows` edits so updates don't stall, preserving custom Cloudflare Worker names in `wrangler.jsonc`, and stopping safely if you made conflicting custom app edits), and triggers a rebuild automatically. *(On manual GitHub forks, click **Enable workflows** once in your fork's **Actions** tab to turn on automatic syncing, or use **Sync fork → Update branch** anytime.)* Your deployment rebuilds to the exact same URL and your browser shows the normal in-app **Update available** banner.
 
 ## Option 2: One-click deploy on Cloudflare Workers (no terminal, static PWA)
 
-Open **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/elkimek/get-based)**, sign in with GitHub, and click **Deploy**. Cloudflare automatically creates a repository in your GitHub account and builds the static PWA using the included `wrangler.jsonc` (`node scripts/fetch-catalog.mjs && npm run production:build`, serving `dist`).
+Open **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/elkimek/get-based)**, sign in with GitHub, select **Private** repository (recommended), and click **Create and Deploy**. Cloudflare automatically creates a repository in your GitHub account and builds the static PWA using the included `wrangler.jsonc` (`node scripts/fetch-catalog.mjs && npm run production:build`, serving `dist`).
 
 To deploy on **Cloudflare Pages** or **Netlify** from a manual fork instead, connect your fork with:
 - **Build command:** `node scripts/fetch-catalog.mjs && npm run production:build`
@@ -110,7 +110,7 @@ Use the same private HTTPS setup above. `npm run self-host` recompiles the serve
 
 ## Update, stop or uninstall
 
-Before updating, create a new migration file and keep the previous installer. Stop the server with **Ctrl+C**, install the new release package with the same `npm install --global` command, then run `getbased` again. Use the app's update prompt to activate the new cached build. Keep the HTTPS address unchanged.
+Before updating, create a new migration file and keep the previous installer. For the prebuilt package, stop the server with **Ctrl+C**, install the new release package with the same `npm install --global` command, then run `getbased` again. For a local source checkout, stop the server, run `npm run self-host:update`, and start `npm run self-host` again. Use the app's update prompt to activate the new cached build. Keep the HTTPS address unchanged.
 
 To uninstall the package, stop it and run `npm uninstall --global getbased-self-host`. If you no longer need its Serve mapping, remove that mapping with `tailscale serve --https=443 off`. Check existing mappings before doing this. Neither command exports or clears browser records.
 

@@ -7,7 +7,7 @@ This page owns the contracts that connect the marker schema, imported laboratory
 
 ## Schema ownership
 
-The core schema currently contains 210 markers across 20 categories, including 24 entries in **Calculated Ratios**. Specialty adapters and user-defined custom markers extend that surface at runtime and are not part of the core count.
+The core schema currently contains 211 markers across 20 categories, including 24 entries in **Calculated Ratios** and 10 entries in **Lymphocyte Subsets**. Specialty adapters and user-defined custom markers extend that surface at runtime and are not part of the core count.
 
 The schema is split under `js/marker-schema/`. `schema.ts` is the public composition layer; category files own marker metadata, and `schema-environment.ts` owns reference, optimal, guidance, and source metadata. Keep category placement clinically legible: insulin, for example, is `diabetes.insulin` under **Glucose & Insulin Metabolism**, not Hormones or Biochemistry.
 
@@ -20,11 +20,11 @@ Renames and category moves must preserve the stable identity and add an alias mi
 
 ## Unit-profile boundary
 
-Marker results and ranges are stored once in the canonical units declared by the schema. `unit-profiles.ts` projects all 210 built-in markers through three persisted display profiles: `EU` for International (SI), `ANZ` for common Australia/New Zealand pathology units, and `US` for US conventional units. The legacy `EU` identifier remains part of profile persistence for compatibility.
+Marker results and ranges are stored once in the canonical units declared by the schema. `unit-profiles.ts` projects all 211 built-in markers through three persisted display profiles: `EU` for International (SI), `ANZ` for common Australia/New Zealand pathology units, and `US` for US conventional units. The legacy `EU` identifier remains part of profile persistence for compatibility.
 
 `getActiveData()` applies the projection after calculations and range resolution. Tables, charts, marker details, reports, manual entry, and AI context consume that same result. Manual entry and import review accept compatible regional and secondary units and convert them back to canonical storage. Custom markers retain their user-supplied canonical unit.
 
-Do not convert again in an individual renderer. Add regional differences to the central profile or secondary-unit registries, record conversion provenance where needed, and round-trip the complete catalog in `unit-profiles.test.ts` plus focused active-data and range-shape tests.
+Do not convert again in an individual renderer. Add regional differences to the central profile or secondary-unit registries, record conversion provenance where needed, and round-trip the complete catalog in `unit-profiles.test.ts`, `unit-conversions-audit.test.ts`, and focused active-data and range-shape tests.
 
 ## Personal baselines and chart framing
 
@@ -120,14 +120,15 @@ Broad background bands were removed because they implied continuous certainty be
 
 ## Calculated marker contract
 
-`data-calculated-markers.ts` owns deterministic calculations. For each date, a directly reported supported calculation wins; the pipeline computes a value only when the canonical destination is empty. Normalization and alias migrations move imported historical variants into **Calculated Ratios**, preventing duplicate cards and preserving a laboratory's rounding or method.
+`data-calculated-markers.ts` owns deterministic calculations. On split-collection dates, automatic calculations require component values from the same lab collection (`sharesCollection`) and use fractional chronological age (`fractionalAgeAtDate`). For each date, a directly reported supported calculation wins (with **TyG** preferring canonical `ln(TG × glucose / 2)` when paired inputs exist to avoid incompatible lab formulas); the pipeline computes a value only when the canonical destination is empty. Normalization and alias migrations move imported historical variants into **Calculated Ratios**, preventing duplicate cards and preserving a laboratory's rounding or method.
 
 HOMA-IR is the intentional exception to category placement: `lab-entry.ts` recalculates `diabetes.homaIR` from same-date glucose and canonical insulin and keeps it under **Glucose & Insulin Metabolism**.
 
 | Key | Formula or rule |
 |---|---|
 | `tgHdlRatio`, `ldlHdlRatio`, `cholHdlRatio`, `apoBapoAIRatio` | Named numerator divided by denominator |
-| `nlr`, `plr`, `mlr` | Neutrophils, platelets, or monocytes divided by lymphocytes |
+| `nlr`, `plr`, `mlr`, `lmr` | Neutrophils, platelets, or monocytes divided by lymphocytes; `lmr` is lymphocytes divided by monocytes |
+| `cd4Cd8Ratio` | `lymphocyteSubsets.cd4` divided by `lymphocyteSubsets.cd8` |
 | `deRitisRatio`, `copperZincRatio`, `ft3ft4Ratio` | Named numerator divided by denominator |
 | `bunCreatRatio` | `(urea × 2.801) / (creatinine × 0.01131)` from SI-stored inputs |
 | `freeWaterDeficit` | `TBW × (sodium / 140 − 1)`; sex factor 0.5 for female and 0.6 otherwise; latest weight or 70 kg fallback |

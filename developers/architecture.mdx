@@ -27,7 +27,7 @@ npx playwright test tests/playwright/<relevant-spec>.spec.ts
 
 Keep `.js` and `.mjs` specifiers in source imports, dynamic imports, worker URLs, HTML scripts, and runtime commands. For example, `import './data.js'` in `profile.ts` resolves to the authored TypeScript for checking and to emitted JavaScript at runtime. Do not edit or commit emitted siblings. Third-party vendor bundles retain their own source formats.
 
-The production and test compiler projects are separate and strict. The app, server, worker, and editor projects also retain their environment-specific safety checks; migration completion does not permit weakened flags or suppression comments. See the app's [source and compiler contract](https://github.com/elkimek/get-based/blob/main/ARCHITECTURE.md#typescript-migration-source-contract).
+The production and test compiler projects are separate and strict. The app, server, worker, and editor projects also retain their environment-specific safety checks; migration completion does not permit weakened flags or suppression comments. See the app's [source and compiler contract](https://github.com/elkimek/get-based/blob/main/ARCHITECTURE.md#typescript-source-contract).
 
 Source modules remain the ownership boundary. Regenerate [`MODULE_MAP.md`](https://github.com/elkimek/get-based/blob/main/MODULE_MAP.md) when modules or imports change. GitHub Actions owns the exhaustive browser and combined-coverage matrix.
 
@@ -56,6 +56,9 @@ api/proxy.ts        — same-origin compatibility endpoint for self-hosts and le
 api/commit.ts       — current deployed commit/version helper
 server/compat-proxy-server.ts — dedicated operated compatibility service entry point
 server/profile-share-server.ts — dedicated opaque-envelope SQLite service entry point
+server/self-host-server.ts — local loopback self-host server entry point
+shared/hosted-transition.ts — hosted transition window and standalone `/app/migration.html` handoff contract
+js/public-demo-mode.ts / js/public-demo-bootstrap.ts — locked interactive Public Demo Mode for new visitors on official hosted origins
 manifest.json       — PWA manifest (installable as a native app)
 service-worker.ts   — PWA cache strategies, API bypass rules
 data/
@@ -305,7 +308,7 @@ Bundled locally under `vendor/`:
 |---|---|---|
 | Chart.js | 4.4.7 | Line charts, bar charts |
 | pdf.js | 4.10.38 (legacy ESM) | PDF text extraction; loaded lazily via `js/pdfjs-loader.ts` with `isEvalSupported: false` pinned for defense-in-depth |
-| Mammoth | 1.8.0 | DOCX text extraction |
+| Mammoth | 1.13.0 | DOCX text extraction |
 | JSZip | 3.10.1 | ZIP import handling |
 | Cashu TS | 4.11.0 | Routstr wallet operations |
 | qrcode-generator | 1.4.4 | Local QR rendering |

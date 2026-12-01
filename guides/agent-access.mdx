@@ -34,21 +34,21 @@ getbased (browser)
 The gateway cannot read the summary. It only stores and forwards encrypted data. It contains no raw lab entries, no sync mnemonic, and no Agent Context key. The summary is refreshed automatically whenever you save changes in getbased.
 
 <Note>
-  The **Data sources** switches in **Insight → Manage → Context** control in-app AI chat, Biology Score context, and source-driven warnings. Agent Access is a separate external-sharing permission in **Settings → Agent Access**. When Agent Access is on, the browser builds the encrypted gateway summary from the full available profile context, including specialty lab groups and wearable summaries. To keep external agents from reading that summary, turn Agent Access off or regenerate/remove its credentials.
+  **Settings → Agent Access** is the external-transport switch, while **Insight → Manage → Context → Data sources** controls which profile sources (labs, context cards, supplements, Genome, Light & Sun, nutrition, and wearables) enter both in-app AI chat and the encrypted Agent Access payload. Enabling Agent Access does not silently re-enable sources you turned off in **Manage → Context**. To stop external agents from reading the gateway summary, turn Agent Access off or regenerate/remove its credentials.
 </Note>
 
 ## What an agent receives
 
-Agent Access encrypts the same structured context text assembled for in-app AI, then exposes its named sections through the local MCP client. Depending on the profile, that can include:
+Agent Access encrypts the same structured context text assembled for in-app AI (respecting your **Manage → Context → Data sources** switches), then exposes its named sections through the local MCP client. Depending on what you have enabled and recorded, that can include:
 
 - lab values, effective reference ranges, trends, specialty lab groups, marker notes, and flagged-result summaries;
-- all nine health-context cards, profile notes, and the context change timeline;
-- supplements and medications, cycle context, curated genome findings, Light & Sun context, and the compact wearable summary; and
-- an optional 7-, 30-, or 90-day wearable series that you enable separately.
+- health-context cards, profile notes, and the context change timeline;
+- supplements and medications, cycle context, curated genome findings, Light & Sun context, nutrition aggregates, and the compact wearable summary; and
+- an optional 7-, 30-, or 90-day wearable series that you enable in **Settings → Agent Access** (and that also respects the **Wearable recovery context** source switch).
 
 Answered context fields remain meaningful even when they rule something out. The summary includes skin type and explicit digestive answers such as **None** or **Normal**; unanswered fields are omitted rather than guessed.
 
-The in-app **Data sources** switches do not filter Agent Access. External sharing is controlled by the separate **Settings → Agent Access** toggle because the browser must produce a consistent complete summary for the MCP tools. The gateway receives only the encrypted envelope; plaintext becomes available only after your local MCP client decrypts it with `GETBASED_AGENT_CONTEXT_KEY`.
+The gateway receives only the encrypted envelope; plaintext becomes available only after your local MCP client decrypts it with `GETBASED_AGENT_CONTEXT_KEY`.
 
 ## Setup
 
@@ -57,7 +57,7 @@ The in-app **Data sources** switches do not filter Agent Access. External sharin
     1. Open **Settings → Cross-device Sync** and make sure Sync is enabled.
     2. Open **Settings → Agent Access**.
     3. Toggle Agent Access **on**.
-    4. Choose your setup target: **Hermes Agent**, **OpenClaw**, **Claude Code**, **Claude Desktop**, **Cursor**, **Cline**, or **Codex CLI**.
+    4. Choose your setup target: **Hermes Agent**, **OpenClaw**, **Claude Agent**, **Claude Desktop**, **Cursor**, **Cline**, or **Codex CLI**.
     5. Click **Copy setup command**.
 
     The copied command looks like this:
@@ -128,7 +128,7 @@ Most users do not need this section. It is here for people checking what a conne
 | `getbased_lab_context` | Full lab summary — values, reference ranges, trends, context cards, supplements, and goals. Accepts an optional profile ID; omit it to return the active profile. |
 | `getbased_section` | Query a specific named section (e.g. `hormones`, `wearables`, `sun`) or list all available sections. |
 | `getbased_wearables_series` | Daily wearable time-series (HRV, resting HR, sleep score, readiness, steps, weight, and more) over the 7-, 30-, or 90-day window you opt into. |
-| `getbased_list_profiles` | List all profiles by name and ID. |
+| `getbased_list_profiles` | List pushed profile IDs available on the gateway (getbased does not upload an unencrypted profile-name list to the relay). |
 | `knowledge_search` | Semantic search over your knowledge base. Requires a local knowledge server (default `http://127.0.0.1:8322`, configurable via `LENS_URL`). If the server is not running, knowledge search will not work, but the lab-context tools still will. |
 | `knowledge_list_libraries` | List all libraries on the RAG server with their IDs and which one is currently active. |
 | `knowledge_activate_library` | Switch the active library. Subsequent searches target the new one. |
@@ -143,7 +143,7 @@ In Settings → Agent Access, choose the tool you want to connect before copying
 |---|---|
 | Hermes Agent | Registers `getbased-mcp` through Hermes' MCP manager, stores secrets in the shared getbased env file, tests the connection, and restarts the gateway when safe. |
 | OpenClaw | Stores the Agent Access secrets and prints the OpenClaw MCP config when automatic registration is not available. |
-| Claude Code | Stores the Agent Access secrets and prepares the MCP config for Claude Code. |
+| Claude Agent | Stores the Agent Access secrets and prepares the MCP config for Claude Code / Claude Agent. |
 | Claude Desktop | Stores the Agent Access secrets and prepares the desktop MCP config snippet. |
 | Cursor | Stores the Agent Access secrets and prepares the Cursor MCP config snippet. |
 | Cline | Stores the Agent Access secrets and prepares the Cline MCP config snippet. |
@@ -227,16 +227,16 @@ The reconnect command updates the shared local env file and re-tests the selecte
 
 ## Multi-profile support
 
-If you track labs for more than one person, each profile's context is stored separately on the gateway. Your agent can query any profile by ID:
+If you track labs for more than one person, each profile's encrypted context is stored separately on the gateway by profile ID (real profile names are not uploaded in plaintext to the relay):
 
-- `getbased_list_profiles` returns all available profiles with names and IDs.
+- `getbased_list_profiles` lists the pushed profile IDs stored on the gateway.
 - `getbased_lab_context` accepts an optional profile ID parameter — omit it to get the currently active profile.
 
 To update a profile's gateway context, switch to that profile in getbased, make any edit and save (or toggle Agent Access off and back on). The gateway receives that profile's latest context immediately.
 
 ## Wearable data in agent context
 
-If you have wearables connected (Oura, Polar, WHOOP, Withings, Ultrahuman, self-hosted Google Health, Apple Health, legacy Fitbit, or manual entries) and **Agent Access** is on, the agent automatically receives a `[section:wearables]` block when it calls `getbased_lab_context`. The block is compact and includes current value, baseline, weekly trend, and recent anomaly events for each metric. The in-app **Body → Wearable recovery context** switch does not filter Agent Access; external sharing is controlled from **Settings → Agent Access**.
+If you have wearables connected (Oura, Polar, WHOOP, Withings, Ultrahuman, self-hosted Google Health, Apple Health, legacy Fitbit, or manual entries), **Body → Wearable recovery context** is enabled in **Insight → Manage → Context → Data sources**, and **Agent Access** is on, the agent receives a `[section:wearables]` block when it calls `getbased_lab_context`. The block is compact and includes current value, baseline, weekly trend, and recent anomaly events for each metric. Turning **Body → Wearable recovery context** off excludes both the compact wearable summary and the optional wearable daily series from Agent Access.
 
 To pull just the wearables section directly:
 

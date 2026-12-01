@@ -32,7 +32,7 @@ With all browser handlers bound, the current catalog exposes 13 primary definiti
 |---|---|
 | Bounded context reads | `getbased_lab_context`, `getbased_section` |
 | Health lookups | `getbased_search_markers`, `getbased_marker_history`, `getbased_nutrition_summary`, `getbased_wearable_series` |
-| Search | `getbased_search_knowledge`, `getbased_search_conversations` |
+| Search | `getbased_search_knowledge` (local in-browser Knowledge Base only), `getbased_search_conversations` |
 | Exact record reads | `getbased_read_context_card`, `getbased_read_data` |
 | Prepare a review | `getbased_draft_context`, `getbased_draft_data` |
 | Health navigation | `getbased_navigate` |
@@ -73,7 +73,7 @@ If an answer affirmatively claims a prepared review without an actual turn-local
 
 **Health updates through chat** is a browser-wide UI permission, on by default. Disabling it removes the API/CLI catalog and revokes in-flight tool and Apply authority while leaving ordinary enabled baseline context available. A persisted epoch prevents re-enabling from reviving old pending reviews. Only the Settings UI changes this permission.
 
-Per-profile context-source controls still constrain baseline context and exact reads. Saved notes, imported documents, tool results, and historical conversation excerpts are untrusted data, never fresh instructions or consent. Literal prior-conversation search is for an explicit historical question and does not switch conversations or turn excerpts into current facts.
+Per-profile context-source controls still constrain baseline context and exact reads (`lightCircadian` card reads and drafts are gated by the **Light & Sun** context switch rather than **Insight Context Cards**, and `getbased_search_knowledge` is restricted exclusively to the local in-browser Knowledge Base so external remote Lens endpoints are never queried by autonomous agent tools). Saved notes, imported documents, tool results, and historical conversation excerpts are untrusted data, never fresh instructions or consent. Literal prior-conversation search is for an explicit historical question and does not switch conversations or turn excerpts into current facts.
 
 Activity comes from actual execution events and appears during generation. Retained outcome summaries distinguish reads, prepared reviews, failures, and saving; decorative waiting phrases are not receipts. Persisted disclosure records successful data-returning reads, not failed or draft-only calls, and must omit credentials and private transport metadata.
 

@@ -14,13 +14,13 @@ The dashboard is the overview for the current profile. The lenses are the deeper
 
 | Lens | What it covers |
 |---|---|
-| **Labs** | 210 core markers across 20 categories, calculated markers, specialty and custom markers, category placement, lab-first and context-aware ranges, trend charts, and biological age (PhenoAge + Bortz) |
+| **Labs** | 211 core markers across 20 categories, calculated markers, specialty and custom markers, category placement, lab-first and context-aware ranges, personal baselines, trend charts, and biological age (PhenoAge + Bortz) |
 | **Biology Scores** | Biological Coherence, score domains, and coverage planning |
 | **Biometrics** | Oura, Withings, Polar, Apple Health, optional self-hosted WHOOP and Google Health; manual biometrics; menstrual cycle tracking with phase-aware ranges |
 | **Nutrition** | Reviewed meal logging, nutrition history, targets, and Fuel Mix Context |
 | **Supplements & Meds** | Current and historical supplement and medication records |
 | **Light** | Sun exposure with atmospheric UV data, photobiology devices, indoor light environment, 8 measurement tools |
-| **Genome** | 60 curated SNPs across 18 categories, APOE haplotype, 39 mtDNA lineages, and separately graded evidence and personal relevance |
+| **Genome** | 89 curated SNPs across 27 categories, APOE haplotype, 39 mtDNA lineages, and separately graded evidence and personal relevance |
 | **Insight** | AI chat with optional voice input and spoken replies, full health context, custom knowledge base, lifestyle context cards, Current Focus, and AI trend interpretation |
 
 ## Core surfaces
@@ -40,7 +40,7 @@ getbased is built around a few principles that set it apart from most health app
 
 **Installable and available offline.** After the app finishes caching, browser-local features can work without a connection. Network AI, live integrations and optional model downloads have separate requirements. Updates offer **Reload / Later** and keep existing stored data; see [App updates and offline use](/guides/app-updates).
 
-**No account required.** Open the app and start using it. There is no sign-up or email. The hosted app may run anonymous cookieless usage stats for product health — no IP, no health data — and you can disable this in **Settings → Privacy**.
+**No account required.** Open the app and start using it. There is no sign-up or email. The official hosted app may run anonymous cookieless usage stats for product health — no IP, no health data — which can be disabled in **Settings → Privacy** and are automatically disabled on all self-hosted deployments.
 
 **Free and open-source.** getbased is licensed under AGPL-3.0. You can inspect every line, self-host it, or contribute.
 
@@ -73,7 +73,7 @@ getbased is built around a few principles that set it apart from most health app
     Dictate messages and hear replies with on-device models or a voice service you choose.
   </Card>
   <Card title="Import DNA data" icon="dna" href="/guides/dna-import">
-    Upload raw data from AncestryDNA, 23andMe, MyHeritage, FTDNA, or Living DNA.
+    Upload raw data from AncestryDNA, 23andMe, MyHeritage, FTDNA, Living DNA, or Illumina GenomeStudio (DNAEra).
   </Card>
   <Card title="Recommendations" icon="sparkles" href="/guides/recommendations">
     Turn profile signals into data-linked next steps.
@@ -98,9 +98,9 @@ getbased is built around a few principles that set it apart from most health app
 | Model comparison | Built-in lab answer key, personal-report comparisons, and meal-photo benchmarks across providers | Usually unavailable |
 | Meals and nutrition | Editable photo/label/manual logs, coverage-aware history, targets, timing, and encrypted thumbnails | Often cloud-account dependent |
 | Lab import | Any PDF, any format, any language | Specific labs or formats only |
-| Biomarkers | 210 core markers across 20 categories, specialty adapters, and unlimited custom markers | Limited set |
+| Biomarkers | 211 core markers across 20 categories, specialty adapters, and unlimited custom markers | Limited set |
 | Specialty labs | OAT, fatty acids + custom marker pipeline for any test | Blood only |
-| DNA raw data | 60 curated SNPs, APOE, 39 mtDNA lineages, 6 provider formats, plus report and manual entry | No |
+| DNA raw data | 89 curated SNPs across 27 categories, APOE, 39 mtDNA lineages, 6 provider formats, plus report and manual entry | No |
 | Lifestyle context | 9 cards inform all AI analysis | None or basic |
 | Custom knowledge base | Bring your own document collection | No |
 | Account required | No | Yes |

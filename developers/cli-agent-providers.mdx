@@ -4,7 +4,7 @@ sidebarTitle: "CLI agent providers"
 description: "Companion transports, adapter capabilities, profile-scoped tools, gateway boundaries, lifecycle authorization, and verification."
 ---
 
-This contract reflects the current app, Companion **1.3.1**, and browser protocol **5**. Capability declarations, not a version string alone, decide whether a route can execute a feature. The [user setup guide](/guides/cli-agents) covers installation and daily use.
+This contract reflects the current app, Companion **1.3.3**, and browser protocol **5**. Capability declarations, not a version string alone, decide whether a route can execute a feature. The [user setup guide](/guides/cli-agents) covers installation and daily use.
 
 ## Architecture and ownership
 
@@ -50,13 +50,13 @@ The following tools form the current local bridge:
 
 | Access | Tools |
 |---|---|
-| Read | Bounded context, marker/nutrition/wearable lookups, Knowledge Base and prior-conversation search, exact context-card and saved-record snapshots |
+| Read | Bounded context, marker/nutrition/wearable lookups, local in-browser Knowledge Base and prior-conversation search, exact context-card and saved-record snapshots |
 | Navigate | `getbased_navigate` — allowlisted views and marker details only |
 | Propose | `getbased_draft_context`, `getbased_draft_data` — semantic health changes, never application management |
 
 Drafts never commit through a tool call. The browser sanitizes the proposal, presents **Apply / Discard**, revalidates profile ownership on Apply, and uses existing sync-aware persistence helpers. There is no generic database write, raw IndexedDB/DOM access, arbitrary JavaScript, credential-reading, or shell tool.
 
-Source toggles apply to both baseline context and typed local reads. This deliberately differs from relay Agent Access's separately authorized full-context snapshot. A profile switch invalidates ongoing reads/navigation and stale async UI work. See [chat internals](/developers/chat-internals) for generation, search, import, and storage race guards.
+Source toggles in **Manage → Context → Data sources** apply to baseline context, typed local reads, and external Agent Access relay snapshots alike. A profile switch invalidates ongoing reads/navigation and stale async UI work. See [chat internals](/developers/chat-internals) for generation, search, import, and storage race guards.
 
 ### Shared health-review implementation
 

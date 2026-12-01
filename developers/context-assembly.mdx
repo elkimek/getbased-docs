@@ -28,7 +28,7 @@ Chat / AI features
 
 Feature callers keep the familiar `{ system, messages, maxTokens, onStream? }` shape through `callAssistantFeatureAI()` in `ai-feature-routing.ts`. The direct API facade remains the provider transport, but is no longer the sole entry point for all inference. Chat selects its matching backend and preserves generation ownership. See [CLI agent provider internals](/developers/cli-agent-providers).
 
-In-app AI context is filtered by **Manage → Context → Data sources**. Those per-profile settings live in `importedData.contextSourceSettings` and are read through `context-source-registry.ts` / `lab-context.ts`. Agent Access is intentionally different: the gateway push is controlled by **Settings → Agent Access** and builds its encrypted summary with `ignoreContextToggles: true`.
+In-app AI context and external Agent Access are both filtered by **Manage → Context → Data sources**. Those per-profile settings live in `importedData.contextSourceSettings` and are read through `context-source-registry.ts` / `lab-context.ts`. **Settings → Agent Access** is the separate external-transport switch; enabling it pushes an encrypted summary built from the user's enabled sources without re-enabling sources turned off in **Manage → Context**.
 
 ## Exact reads, proposals, and personal baselines
 
@@ -75,7 +75,7 @@ Lab context consumes the projected `getActiveData()` view, so user-selected cate
 
 ## buildLabContext() — The Central Serializer
 
-`buildLabContext()` in `lab-context.ts` is the single function that converts profile data into a plain-text block. For in-app callers it respects Context source toggles: Insight Context Cards, Supplements & Medications, Blood marker results, specialty lab groups, Genome tiers, Light & Sun, Meals & Nutrition, and Wearable recovery context can each be omitted. Agent Access calls the same serializer with `skipGroupFilter: true` and `ignoreContextToggles: true` after its own external-sharing permission is enabled. The Focus Card uses the lighter `buildFocusContext()` instead. Meal-photo and nutrition-label extraction use their own narrow prompt contracts; they do not receive this full profile serializer.
+`buildLabContext()` in `lab-context.ts` is the single function that converts profile data into a plain-text block. It respects Context source toggles for both in-app callers and Agent Access: Insight Context Cards, Supplements & Medications, Blood marker results, specialty lab groups, Genome tiers, Light & Sun, Meals & Nutrition, and Wearable recovery context can each be omitted. Enabling Agent Access authorizes encrypted external transport without overriding source exclusions. The Focus Card uses the lighter `buildFocusContext()` instead. Meal-photo and nutrition-label extraction use their own narrow prompt contracts; they do not receive this full profile serializer.
 
 ### Output Structure
 
@@ -216,10 +216,10 @@ Started cold plunges in January
 | Source control | Option | Output |
 |---|---|---|
 | **APOE & mtDNA summary** | `includeGenomeSummary` | Combined APOE haplotype, maternal lineage, mitochondrial climate-adaptation details, and available latitude-fit context |
-| **Priority SNP findings** | `includePriorityFindings` | Risk, protective, and trait findings relevant to markers that have data, bounded to 12 by default |
+| **Priority SNP findings** | `includePriorityFindings` | Risk, protective, and trait findings relevant to markers with data, lifestyle/context SNPs (`markers: []`) matching enabled AI context cards (`lightCircadian`, `diet`, `sleepRest`, `stress`, `exercise`, `diagnoses`), and phase-unconfirmed paired heterozygous summaries (`HFE`, `MTHFR`), bounded to 12 by default |
 | **Other SNP lookup inventory** | `includeSnpInventory` | Compact inventory of every imported catalog call, including reference and neutral calls |
 
-Each priority line carries association direction, evidence grade, and relevance grade. Routine context intentionally leaves out the longer `evidence.scope` and `relevance.context` prose. When more than 12 eligible findings exist, the serializer states how many were omitted and tells the model to use a focused gene/rsID question.
+Each priority line carries association direction, evidence grade, and relevance grade. Routine context resolves enabled context cards from `lab-context-settings.ts` by default (overridable via `options.activeContextCards`) and intentionally leaves out the longer `evidence.scope` and `relevance.context` prose. Paired double-heterozygous findings (`HFE` C282Y + H63D, `MTHFR` C677T + A1298C) are labeled `phase unconfirmed` because unphased imports cannot distinguish *cis* from *trans* placement. When more than 12 eligible findings exist, the serializer states how many were omitted and tells the model to use a focused gene/rsID question.
 
 `buildFullGeneticsContext()` enables the complete inventory, full evidence details, and an unbounded priority list for explicit Genome questions. **Ask AI** on one row uses the narrower `buildSnpAIInterpretationPrompt()` path: it includes only the selected call's supported claim, interpretation context, sources, and available profile context in an editable user prompt. Both paths state that the catalog is a grounded baseline rather than a limit on broader model knowledge and require the model to distinguish evidence from inference.
 
@@ -261,8 +261,8 @@ importedData (localStorage)
                                                            │
          ├─── .notes ──────────────────────────────────────┤
          ├─── .diagnoses ──────────────────────────────────┤
-         ├─── .supplements ── supplement-context.js ───────┤  ← MEDICAL
-         ├─── .genetics ───── dna.js ──────────────────────┤
+         ├─── .supplements ── supplement-context.ts ───────┤  ← MEDICAL
+         ├─── .genetics ───── dna.ts ──────────────────────┤
          ├─── .menstrualCycle ─── + helper functions ──────┤
          │     ├─ getCyclePhase()                          │
          │     ├─ getBloodDrawPhases()                     │
@@ -270,7 +270,7 @@ importedData (localStorage)
          │     ├─ detectPerimenopausePattern()             │
          │     └─ detectCycleIronAlerts()                  │
          ├─── .diet ───────────────────────────────────────┤
-         ├─── nutritionSummary ─ nutrition-summary-context.js ───┤
+         ├─── nutritionSummary ─ nutrition-summary-context.ts ──┤
          ├─── .exercise ───────────────────────────────────┤
          ├─── .sleepRest ──────────────────────────────────┤  ← LIFESTYLE
          ├─── .lightCircadian ─── + getLatitudeFromLocation()
@@ -306,7 +306,7 @@ The most complex composition — layers 4 components. Lab context is placed befo
 │                    SYSTEM PROMPT                      │
 │                                                      │
 │  ┌────────────────────────────────────────────────┐  │
-│  │ CHAT_SYSTEM_PROMPT (chat-system-prompt.js)     │  │
+│  │ CHAT_SYSTEM_PROMPT (chat-system-prompt.ts)     │  │
 │  │ Priority-tiered structure:                     │  │
 │  │                                                │  │
 │  │ ## Core Rules                                  │  │
@@ -384,7 +384,7 @@ Uses the lightweight `buildFocusContext()` (~200-400 tokens) instead of full `bu
 │    • Notable changes >20% from previous              │
 │    ~200-400 tokens total                             │
 ├──────────────────────────────────────────────────────┤
-│  maxTokens: 100  │  streaming: no                     │
+│  maxTokens: 500  │  streaming: no                     │
 ├──────────────────────────────────────────────────────┤
 │  CACHE: fingerprint = hash(entries + sex + DOB +      │
 │         filled cards + lens + notes + cycle + supps)  │
@@ -431,7 +431,7 @@ The cache stores a fingerprint per card. A fingerprint includes lab entries, the
 
 `buildLabContext()` distinguishes unanswered values from explicit answers. Falsy/absent fields are omitted, but stored strings such as `none` and `normal` are meaningful evidence and must be serialized. In particular, the Diet & Digestion block includes explicit negative symptom answers and normal appetite, while Light & Circadian includes `skinType`.
 
-This formatter is shared by in-app AI and `sync-messenger.ts`. The in-app path honors source toggles. Agent Access calls it with `ignoreContextToggles: true` because external sharing is controlled by the separate Agent Access permission; the plaintext output is then encrypted into the gateway envelope.
+This formatter is shared by in-app AI and `sync-messenger.ts`. Both paths honor **Manage → Context → Data sources** switches; Agent Access additionally requires its own external-transport permission in **Settings → Agent Access**, and encrypts the resulting summary into the gateway envelope.
 
 ### 4. PDF Import (`parseLabPDFWithAI`)
 
@@ -456,7 +456,7 @@ Completely different context — no user profile, just schema + raw PDF. Filenam
 │  USER: "Extract all biomarker results from this      │
 │  lab report (file: report.pdf):\n\n" + pdfText       │
 ├──────────────────────────────────────────────────────┤
-│  maxTokens: 8192  │  streaming: no                   │
+│  maxTokens: 16384 │  streaming: no                   │
 └──────────────────────────────────────────────────────┘
 ```
 
@@ -547,7 +547,7 @@ Each AI feature has independent caching to avoid redundant API calls:
 
 8. **Robust JSON parsing**: `loadContextHealthDots()` wraps the AI response JSON.parse in try-catch. On malformed responses, stale cards get gray dots while cached good data is preserved.
 
-9. **Context source gates**: In-app Chat, Biology Score context, and source-driven warnings respect `contextSourceSettings`. Current Focus uses its own compact serializer and currently honors the lab, insight-card, supplements, and specialty-lab group gates it imports directly. Agent Access does not reuse the in-app gates; it has a separate Settings permission and pushes an encrypted full-profile summary only when enabled.
+9. **Context source gates**: In-app Chat, Biology Score context, source-driven warnings, and external Agent Access all respect `contextSourceSettings`. Current Focus uses its own compact serializer and currently honors the lab, insight-card, supplements, and specialty-lab group gates it imports directly. Agent Access requires its separate Settings transport switch in addition to the source gates, and pushes only the encrypted summary of enabled sources.
 
 10. **Bounded therapy projection**: `supplement-context.ts` owns therapy selection and formatting. Compact context has a 6,500-character ceiling, detail mode has 12,000, and Biology Score records have 4,500. Compact mode selects current records or periods overlapping the lab range; a therapy-specific query can select bounded history. Quality-result AI toggles are respected in every projection, passing duplicate potency rows default out, and detailed methods/limits appear only in detail mode.
 
@@ -575,7 +575,7 @@ Changes are verified through 4 layers:
 
 1. **Source inspection** — `test-audit.ts` assertions read source code and verify structural properties (function existence, string patterns, section ordering)
 2. **DOM verification** — Browser tests check that rendered output includes expected elements
-3. **Manual console check** — `window.buildLabContext()` in browser console to inspect actual output
+3. **Automated context tests** — Run focused Vitest/Node suites (`tests/lab-context-assembly.test.ts`, `tests/test-dna-genome-remediation.ts`) to inspect serialized output without relying on `window` globals
 4. **Cross-feature check** — Verify that Chat, Focus Card, and Health Dots all receive appropriate context
 
 ### Changelog Format
@@ -698,13 +698,12 @@ Each entry documents:
 | `js/supplement-medication-domain.ts` | Status, period overlap, schedule exposure, stable IDs, and compatibility migration |
 | `js/supplement-quality.ts` | Per-result AI inclusion and conservative source-quality aggregation |
 | `js/supplement-warnings.ts` | Claim-level mitochondrial primary-study context |
-| `js/sync-messenger.ts` | Agent Access context push, encrypted gateway envelope, `ignoreContextToggles` external-sharing path |
+| `js/sync-messenger.ts` | Agent Access context push, encrypted gateway envelope, respecting `Manage → Context` source gates |
 | `js/chat-send.ts` | `sendChatMessage()` — chat prompt composition |
 | `js/chat-marker-prompts.ts` | `askAIAboutMarker()` — per-marker prompt (effective ranges + trend) |
 | `js/marker-context-ranges.ts` | Age-, sex-, and collection-time-aware range resolvers |
 | `js/chat-personalities.ts` | `generateCustomPersonality()` — persona generator prompt |
-| `js/views.ts` | `buildFocusContext()` — lightweight focus card context (~200-400 tokens) |
-| `js/views.ts` | `loadFocusCard()` — focus card prompt (health-goals-aware) |
+| `js/focus-card.ts` | `buildFocusContext()`, `loadFocusCard()` — lightweight focus card context (~200-400 tokens) and health-goals-aware prompt |
 | `js/context-cards.ts` | `recordChange(field)` — compatibility facade for timestamped context snapshots |
 | `js/pdf-import.ts` | `parseLabPDFWithAI()` — PDF import prompt (filename included) |
 | `js/pdf-import.ts` | `buildMarkerReference()` — marker schema serializer |

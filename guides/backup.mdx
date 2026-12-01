@@ -37,7 +37,7 @@ Snapshots are stored in IndexedDB and never leave your browser. They are not aff
 </Steps>
 
 <Tip>
-You can restore a snapshot even without a passphrase configured — snapshots follow the same encryption state as your data at the time they were created.
+You can restore a snapshot even without a passphrase configured — snapshots follow the encryption state active when they were created. Note that enabling or unlocking passphrase protection automatically purges any legacy plaintext automatic snapshots from `labcharts-backups` so unencrypted copies do not remain alongside encrypted data.
 </Tip>
 
 ## Download a full backup
@@ -99,7 +99,7 @@ Each folder backup is a full snapshot of your getbased database:
 - Chat history and conversation threads
 - Custom personalities and marker definitions
 - Per-profile marker category placements and display customizations
-- App settings. Supported credentials are included only when passphrase protection is enabled, and remain passphrase-encrypted.
+- App settings. Supported credentials are included only when passphrase protection is enabled, and remain passphrase-encrypted. Unencrypted backups omit provider credentials and Agent Access secrets (`token`, `contextKey`).
 - Device-local AI model-test history
 - Eligible wearable IndexedDB rows. OAuth tokens and always-device-encrypted WHOOP and Google Health raw rows are excluded; other device-local daily rows follow the active passphrase state.
 

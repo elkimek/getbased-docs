@@ -253,17 +253,17 @@ The built-in demo profiles ship with precomputed context-card insights. Local AI
 
     ### CORS setup
 
-    The server must allow requests from the exact origin where you opened getbased. For the hosted app, that origin is `https://app.getbased.health`. Avoid `*` when the server supports an explicit origin, especially if API authentication is enabled.
+    The server must allow requests from the exact origin where you open getbased (for example `https://my-getbased.vercel.app` or `http://127.0.0.1:8000`). Avoid `*` when the server supports an explicit origin, especially if API authentication is enabled.
 
     | Server | How to enable CORS |
     |---|---|
-    | Ollama (Linux) | `OLLAMA_ORIGINS=https://app.getbased.health ollama serve` |
-    | Ollama (macOS) | `launchctl setenv OLLAMA_ORIGINS "https://app.getbased.health"` then restart Ollama |
-    | Ollama (Windows) | Add `OLLAMA_ORIGINS` = `https://app.getbased.health` as a system environment variable, then restart Ollama |
+    | Ollama (Linux) | `OLLAMA_ORIGINS=https://your-host.example ollama serve` |
+    | Ollama (macOS) | `launchctl setenv OLLAMA_ORIGINS "https://your-host.example"` then restart Ollama |
+    | Ollama (Windows) | Add `OLLAMA_ORIGINS` = `https://your-host.example` as a system environment variable, then restart Ollama |
     | LM Studio | Enable CORS and API authentication in LM Studio Settings |
     | Jan | Settings → Advanced → Enable CORS |
 
-    If you self-host getbased at another origin, replace `https://app.getbased.health` with the origin shown in your browser, including its scheme and port.
+    Replace `https://your-host.example` with the exact origin shown in your browser, including its scheme and port (existing users migrating from the legacy hosted origin use `https://app.getbased.health`).
 
     <Warning>
       An HTTPS page cannot call a plain HTTP LAN or remote server because browsers block mixed content. Use an HTTPS endpoint, a loopback address, or an encrypted local tunnel. A self-hosted getbased page served over plain HTTP can call an HTTP LAN server when CORS permits it, but that traffic is unencrypted unless a VPN or tunnel protects it.

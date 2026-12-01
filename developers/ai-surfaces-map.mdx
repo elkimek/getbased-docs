@@ -130,7 +130,7 @@ The ten Light & Sun verdicts above are one corner of the app's AI surface. Below
 |---|---|---|
 | **PDF lab import** | Drop a PDF on the dashboard or sidebar | Extracts text → obfuscates PII (regex + optional local-AI streaming sanitizer) → AI parses values + maps to schema markers. Specialty labs then pass through deterministic product-aware normalization before custom-marker persistence. |
 | **Built-in model test** | Settings → Data → Test models on lab reports | Runs the production PDF parser against a synthetic 68-result reference report, preserving raw model output so deterministic scoring can compare it with the verified answer key. |
-| **Photo lab import** | Same drop-zone, accepts JPG / PNG / HEIC | Vision-extract path — same downstream as PDF, but starts from a phone snap of a printed lab report. |
+| **Photo lab import** | Same drop-zone, accepts JPG / PNG / WebP | Vision-extract path — same downstream as PDF, but starts from a phone snap of a printed lab report. |
 | **Custom-marker suggestion (from PDF)** | Inside the PDF import flow | When a parsed value can't be matched to a known marker, AI suggests a key + name + unit + reference range based on the surrounding PDF context. |
 | **Supplement/medication product review** | **Supplements & Meds → Review photos** | Reviews up to four product, Facts, directions, or COA images. Separates active ingredients, excipients/capsule materials, laboratory results, and warnings into a draft that the user must review and then save. |
 | **Meal photo analysis** | Nutrition → Log meal | Sends up to four selected meal photos through the optional dedicated nutrition model route and returns an editable nutrient/component estimate. Running analysis may continue in the background or be canceled. |
@@ -148,8 +148,8 @@ A lot of the app is deterministic math, not AI inference. If you see a number on
 | **% MED burn estimate** | Modeled erythemal action spectrum × Fitzpatrick reference threshold. It is a caution estimate, not a personal safe-time guarantee. |
 | **Vitamin-D-effective estimate** | Modeled UVB reaching logged uncovered skin. It is not measured synthesis, serum status, or an oral-dose equivalent. |
 | **Reference ranges** (`refMin` / `refMax`) on lab charts | Whatever the lab printed on the PDF, OR your own override. Never AI-generated. |
-| **Trend alerts** ("dropped 25%" / "trending up") | Linear regression slope + R² thresholds in `data.ts`. Algorithmic, not LLM. |
-| **PhenoAge biological age** | Levine 2018 formula over 9 biomarkers + age. Closed-form math. |
+| **Trend alerts** ("dropped 25%" / "trending up") | Linear regression slope + R² thresholds in `marker-analysis.ts`. Algorithmic, not LLM. |
+| **Biological age** (PhenoAge, Bortz Age, combined) | Levine 2018 PhenoAge (9 biomarkers), Bortz Age (22 inputs), and their combined average in `data-calculated-markers.ts`. Closed-form math. |
 | **Calculated markers** (Free Water Deficit, BUN/Creatinine ratio, HOMA-IR) | Published formulas with conversion math for unit systems. |
 | **Channel doses on dashboard / per-session** | Same Bird-Riordan reconstruction; no AI. |
 | **Trend sparklines on context cards** | Direct plot of stored values. |
@@ -179,15 +179,15 @@ CLI-backed features use `ai-feature-routing.ts` and the capability-aware executi
 - Every per-row verdict caches against a fingerprint of the underlying data. If nothing's changed, the cached verdict is returned without a fresh API call.
 - Import model-test records stay device-local and are stripped from sync payloads because timing, loaded state, and hardware metadata do not transfer meaningfully. See [AI model testing internals](/developers/ai-model-testing-internals).
 - The chat panel pulls from `buildLabContext()` — the assembled section block filtered by **Manage → Context → Data sources** (`contextSourceSettings`). Those switches gate Insight Context Cards, Supplements & Medications, Blood marker results, per-specialty lab groups, Genome tiers, Light & Sun, Meals & Nutrition, and Wearable recovery context for in-app AI, score context, and source-driven warnings.
-- Interpretive Lens and Knowledge Base live in the Answer grounding panel, separate from data-source gates. Agent Access is separate again: the browser pushes an encrypted gateway summary only after **Settings → Agent Access** is enabled, and that push calls `buildLabContext({ skipGroupFilter: true, ignoreContextToggles: true })` so external agents do not inherit the in-app Data sources switches.
+- Interpretive Lens and Knowledge Base live in the Answer grounding panel, separate from data-source gates. Agent Access requires **Settings → Agent Access** for encrypted external transport while continuing to respect your **Manage → Context → Data sources** switches so turned-off sources are not re-enabled for external agents.
 - Custom-marker creation, manual-value entry, sidebar edits, and chip-picker changes do NOT trigger AI calls — they update local data, AI sees them on the next chat turn or the next per-state verdict render.
 
 ## Related guides
 
-- [Sun Sessions](https://docs.getbased.health/guides/sun-sessions) — how outdoor light sessions work
-- [Light Environment](https://docs.getbased.health/guides/light-environment) — rooms + screens + audits
-- [Light Tools](https://docs.getbased.health/guides/light-tools) — the measurement tool ecosystem
-- [AI Providers](https://docs.getbased.health/ai-providers) — how to configure a provider
-- [AI Chat](https://docs.getbased.health/guides/ai-chat) — the chat panel that complements the per-row verdicts
+- [Sun Sessions](/guides/sun-sessions) — how outdoor light sessions work
+- [Light Environment](/guides/light-environment) — rooms + screens + audits
+- [Light Tools](/guides/light-tools) — the measurement tool ecosystem
+- [AI Providers](/ai-providers) — how to configure a provider
+- [AI Chat](/guides/ai-chat) — the chat panel that complements the per-row verdicts
 - [Meals & Nutrition](/guides/meals-nutrition) — meal analysis, reviewed storage, trends, benchmarks, and AI context boundaries
 - [Supplements and medications](/guides/supplements-medications) — therapy lifecycle, reviewed product import, quality evidence, and AI boundaries

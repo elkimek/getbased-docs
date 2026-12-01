@@ -35,7 +35,7 @@ Because this is browser storage, clearing site data removes the local library un
 
 ## Native ownership and recovery
 
-Knowledge Base management remains native UI. Health chat exposes bounded search, not library/document/settings mutation tools. Retained internal review/projection modules are not evidence that those operations belong in the current chat catalog.
+Knowledge Base management remains native UI. Health chat exposes bounded search restricted exclusively to the local in-browser Knowledge Base (external remote endpoints are rejected for autonomous agent tool search), and exposes no library/document/settings mutation tools. Retained internal review/projection modules are not evidence that those operations belong in the current chat catalog.
 
 `knowledge-library-source.ts` proves bounded existing registry/corpus state without initializing a worker, repairing storage, or loading an embedding model. Native management uses dedicated ownership and authorization; read-only inventory must not create a library as a side effect.
 

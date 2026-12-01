@@ -40,7 +40,7 @@ Standalone compatibility and profile-share Docker images use a build stage with 
 | Origin | Responsibility | Plaintext boundary |
 |---|---|---|
 | `getbased.health` | Landing page and `/app` compatibility route | Static files |
-| `app.getbased.health` | Browser application, build identity, compatibility routes | Static files and ordinary request metadata |
+| `app.getbased.health` | Interactive Public Demo Mode for new visitors (`js/public-demo-mode.ts`), hosted-transition recovery at `/app/migration.html` for browsers with existing saved records (`shared/hosted-transition.ts`), build identity, and compatibility routes | Static files and ordinary request metadata |
 | `integrations.getbased.health` | Narrow compatibility endpoint at `/api/proxy` | Transient provider credentials/responses for approved operations; no intentional payload logging or persistence |
 | `shares.getbased.health` | Opaque encrypted profile envelopes at `/api/share` | Ciphertext plus expiry, deletion, abuse-control, and connection metadata; never the share password or profile plaintext |
 | `sync.getbased.health` | Evolu encrypted sync, owner self-service, and encrypted Agent Access context gateway | Encrypted sync records and Agent Context envelopes; owner/token mappings, quotas, and ordinary operational metadata |
@@ -73,13 +73,23 @@ Before a relay major upgrade, record the current release and image, stop the sta
 | Route | Current role |
 |---|---|
 | `/app` | Rewrites to `index.html` |
+| `/app/migration.html` | Standalone recovery and cross-origin browser migration (`Cross-Origin-Opener-Policy: unsafe-none`) |
 | `/api/commit` | No-store build identity for diagnostics, previews, and service-worker cache keys |
-| `/api/proxy` | Same-origin compatibility endpoint for independent deployments and legacy clients; not the current official-client destination |
+| `/api/proxy` | Same-origin compatibility endpoint (`maxDuration: 190`, `supportsCancellation: true`) for independent deployments and legacy clients; not the current official-client destination |
 | `/api/share` | Bounded legacy Blob/standalone-service transition adapter; not the destination for new official `vps1_` writes |
 | `/guide/*` and `/docs/*` | Redirect old paths to `docs.getbased.health` |
-| Hashed bundles and other app assets | Served from the filesystem |
+| `/version.js`, `/service-worker.js`, `/getbased-companion.mjs` | Update probes (`Cache-Control: no-cache`) and Companion download (`Cache-Control: no-store`) |
+| Hashed bundles and other app assets | Served from the filesystem with immutable caching |
 
 User documentation is not built from the application repository. It lives in the separate Mintlify project.
+
+## Self-hosting, 1-click deploys, and Public Demo builds
+
+Independent deployments use the same `npm run production:build` static artifact (`dist/`), which automatically generates `dist/_headers` and `dist/_redirects` for Cloudflare Workers/Pages and Netlify:
+
+- **1-click Vercel / Cloudflare deploys:** `vercel.json` (with `/api/proxy`) and `wrangler.jsonc` (Cloudflare Workers static PWA) support zero-terminal repository clones. `.github/workflows/sync-fork.yml` runs every 6 hours to sync upstream `main` updates automatically on 1-click clones (skipping upstream `.github/workflows` edits, preserving custom Worker names in `wrangler.jsonc`, and stopping safely on conflicting custom app edits).
+- **Local self-host server & package:** `npm run self-host` (`server/self-host-server.ts`), `npm run self-host:update`, and `npm run self-host:package` (`scripts/build-self-host-package.mts`) produce and run the loopback self-host server and distributable `.tgz` package.
+- **Public Demo builds:** `npm run demo:build` (`scripts/build-readonly-demo.mts`) and `npm run demo:app:build` (`scripts/build-public-demo-deploy.mts`) assemble the locked interactive demo distribution served to new visitors on `app.getbased.health` (`js/public-demo-bootstrap.ts`, `js/public-demo-mode.ts`).
 
 ## Compatibility proxy service
 
@@ -112,7 +122,7 @@ Never expose the container port directly, add request-body logging, or broaden a
 
 ## Profile-share service
 
-The current official store is `server/profile-share-server.ts` with a SQLite adapter in `lib/profile-share-sqlite-store.ts`; deployment assets live in `deploy/profile-share/`. The browser compresses and encrypts a single-profile export before upload. The service accepts at most a 3.75 MB envelope and a 30-day expiry, while the reverse proxy caps the HTTP body at 4 MB.
+The current official store is `server/profile-share-server.ts` with a SQLite adapter in `lib/profile-share-sqlite-store.ts`; deployment assets live in `deploy/profile-share/`. The browser compresses and encrypts a single-profile export before upload, binding envelope metadata and share ID via AES-GCM AAD (`js/profile-share.ts`). The service accepts at most a 3.75 MB envelope and a 30-day expiry, retains durable deletion/expiry tombstones so removed IDs cannot be resurrected (`lib/profile-share-service.ts`), and caps the HTTP body at 4 MB at the reverse proxy.
 
 Cleanup runs at service start, hourly, after creation, and when an expired record is read. The database ceiling defaults to 512 MiB. The operated policy intentionally keeps no retained database backup, so service loss can invalidate outstanding links without affecting source profiles.
 

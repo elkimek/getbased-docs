@@ -97,7 +97,7 @@ Use the exact browser origin in CORS help. Do not recommend wildcard origins. Mi
 
 `api-local.ts` estimates prompt tokens, adds a safety reserve, and clamps requested output to the loaded context. If the remaining context cannot satisfy the minimum output, it fails with the current and maximum context sizes instead of sending a predictably truncated request.
 
-Imports and meal-photo analysis opt into discovery and native context planning because a full report or structured nutrition result can exceed a default loaded context. Dense lab tables use a conservative three-characters-per-token estimate; routine chat avoids an extra discovery probe before the first token.
+Structured `jsonMode` features (including lab imports, meal-photo analysis, and Biology Score explanations/context reviews) opt into discovery and native context planning because a full report or structured payload can exceed a default loaded context. Dense lab tables use a conservative three-characters-per-token estimate, mandatory-reasoning local models expand output token budgets (`expandLocalAiOutputTokensForReasoning`) with a bounded retry summing usage on `local_reasoning_budget_exhausted`, and routine chat avoids an extra discovery probe before the first token.
 
 `nutrition-ai-settings.ts` keeps an optional meal-specific model route separate from the main chat model while remaining on the active provider, and filters its catalog to image-capable models. Benchmarks can select models from multiple configured providers. Meal requests use recipient consent kind `meal-photo`, structured JSON output, no automatic retry, and their own abort signal. See [Meals and Nutrition internals](/developers/nutrition-internals).
 

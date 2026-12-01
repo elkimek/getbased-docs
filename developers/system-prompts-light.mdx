@@ -145,7 +145,7 @@ The following blocks show the application-authored system instruction in runtime
 
   <span id="prompt-light-device-session"></span>
   <Accordion title="light.device-session — requesting a completed device-session verdict">
-    Source: [`js/light-device-ai-analysis.ts`](https://github.com/elkimek/get-based/blob/main/js/light-device-ai-analysis.ts). Context: the completed session, device class, selected mode, firing peaks, modeled dose fields, distance quality, eye state, and deterministic safety flags.
+    Source: [`js/light-device-ai-analysis.ts`](https://github.com/elkimek/get-based/blob/main/js/light-device-ai-analysis.ts). Context: the completed session, device class, selected mode, firing peaks, recorded program phases per placement, sequential body placements, modeled dose fields, distance quality, eye state, and deterministic safety flags.
 
     ~~~text
     You evaluate a single light-therapy DEVICE session (panel / SAD lamp / dawn simulator / UVB phototherapy / handheld PBM).
@@ -362,6 +362,7 @@ The following blocks show the application-authored system instruction in runtime
     No "you should" — be observational. No emoji.
     ~~~
   </Accordion>
+
 ## Review matrix
 
 | Fixture | Must test |
